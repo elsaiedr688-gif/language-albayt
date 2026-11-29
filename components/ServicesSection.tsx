@@ -109,10 +109,10 @@ const SERVICES_STYLES = `
   --sky-light: #38c6ff;
   --ice: #d6ecff;
 
-  /* مقاسات أوسع وأوضح بما أن المسرح في سكشن كامل لوحده */
   --card-w: 152px;
   --card-h: 188px;
   --radius-ring: 310px;
+  --stage-scale: 1;
 
   font-family: var(--font-body), system-ui, sans-serif;
   background: var(--navy-900);
@@ -131,7 +131,7 @@ const SERVICES_STYLES = `
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  padding: clamp(4rem, 7vw, 6rem) clamp(1.25rem, 5vw, 4rem) clamp(4.5rem, 8vw, 6.5rem);
+  padding: clamp(4rem, 7vw, 6rem) clamp(1rem, 5vw, 4rem) clamp(4.5rem, 8vw, 6.5rem);
   background:
     radial-gradient(50% 45% at 50% 58%, rgba(0, 168, 243, 0.28), transparent 70%),
     linear-gradient(180deg, #001233 0%, #001d4a 52%, #002b6b 100%);
@@ -199,27 +199,31 @@ const SERVICES_STYLES = `
   line-height: 1.8;
 }
 
-/* ---------- المسرح ثلاثي الأبعاد ---------- */
+/* ---------- المسرح ثلاثي الأبعاد (توسيط هندسي مضمون على كل المقاسات) ---------- */
 .albayt-svc3d-stage-wrap {
   position: relative;
   z-index: 10;
   width: 100%;
   max-width: 1200px;
   margin-inline: auto;
-  height: 540px;
-  display: grid;
-  place-items: center;
+  height: 520px;
+  direction: ltr;
   perspective: 1450px;
   perspective-origin: 50% 50%;
+  touch-action: pan-y;
 }
 
 .albayt-svc3d-stage-scaler {
+  position: absolute;
+  top: 50%;
+  left: 50%;
   width: 780px;
-  height: 480px;
+  height: 460px;
   display: grid;
   place-items: center;
   transform-style: preserve-3d;
-  transform: scale(1);
+  transform-origin: center center;
+  transform: translate(-50%, -50%) scale(var(--stage-scale));
 }
 
 .albayt-svc3d-stage {
@@ -274,6 +278,8 @@ const SERVICES_STYLES = `
 .albayt-svc3d-card-back {
   position: absolute;
   inset: 0;
+  direction: rtl;
+  text-align: right;
   border-radius: 22px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -410,39 +416,56 @@ const SERVICES_STYLES = `
   position: relative;
   z-index: 20;
   text-align: center;
-  margin-top: 0.5rem;
-  font-size: 0.88rem;
-  color: rgba(214, 236, 255, 0.75);
+  margin: 1.25rem auto 0;
+  max-width: 520px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: rgba(214, 236, 255, 0.8);
 }
 
-/* ---------- الاستجابة لكل المقاسات ---------- */
+/* ---------- الاستجابة لكل المقاسات بدون أي ترحيل أو قص ---------- */
 @media (max-width: 1024px) {
-  .albayt-svc3d-stage-wrap {
-    height: 460px;
+  .albayt-svc3d-wrap {
+    --stage-scale: 0.82;
   }
 
-  .albayt-svc3d-stage-scaler {
-    transform: scale(0.84);
+  .albayt-svc3d-stage-wrap {
+    height: 440px;
   }
 }
 
 @media (max-width: 768px) {
-  .albayt-svc3d-stage-wrap {
-    height: 390px;
+  .albayt-svc3d-wrap {
+    --stage-scale: 0.64;
   }
 
-  .albayt-svc3d-stage-scaler {
-    transform: scale(0.66);
+  .albayt-svc3d-stage-wrap {
+    height: 360px;
   }
 }
 
-@media (max-width: 520px) {
-  .albayt-svc3d-stage-wrap {
-    height: 320px;
+@media (max-width: 540px) {
+  .albayt-svc3d-wrap {
+    --stage-scale: 0.46;
   }
 
-  .albayt-svc3d-stage-scaler {
-    transform: scale(0.47);
+  .albayt-svc3d-stage-wrap {
+    height: 290px;
+  }
+
+  .albayt-svc3d-hint {
+    margin-top: 1.5rem;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .albayt-svc3d-wrap {
+    --stage-scale: 0.41;
+  }
+
+  .albayt-svc3d-stage-wrap {
+    height: 265px;
   }
 }
 
@@ -508,7 +531,10 @@ export default function ServicesSection() {
           </p>
         </div>
 
-        <div className="albayt-svc3d-stage-wrap" aria-label="حلقة خدمات لغة البيت">
+        <div
+          className="albayt-svc3d-stage-wrap"
+          aria-label="حلقة خدمات لغة البيت"
+        >
           <div className="albayt-svc3d-stage-scaler">
             <div className="albayt-svc3d-stage">
               <div className="albayt-svc3d-glow" aria-hidden="true" />
@@ -594,7 +620,7 @@ export default function ServicesSection() {
         </div>
 
         <p className="albayt-svc3d-hint">
-          مرّر الماوس فوق الدائرة لإيقاف الدوران · اضغط على أي خدمة لعرض التفاصيل
+          اضغط على أي خدمة لعرض التفاصيل · مرّر الماوس لإيقاف الدوران
         </p>
       </section>
     </div>
