@@ -1,0 +1,483 @@
+"use client";
+
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { Baloo_Bhaijaan_2, Tajawal } from "next/font/google";
+
+const display = Baloo_Bhaijaan_2({
+  subsets: ["arabic", "latin"],
+  weight: ["600", "800"],
+  variable: "--font-display",
+  display: "swap",
+});
+const body = Tajawal({
+  subsets: ["arabic", "latin"],
+  weight: ["500", "700"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+/* ---------- Edit these if your slugs are different ---------- */
+const WHATSAPP_URL =
+  "https://wa.me/966551184634?text=" +
+  encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدماتكم");
+const PHONE_LABEL = "055 118 4634";
+const SERVICES_BASE = "/our-services";
+const PAGES = {
+  about: "/about-us",
+  contact: "/contact-us",
+  privacy: "/privacy-policy",
+};
+
+const services = [
+  { t: "كشف تسريب المسابح", d: "بدون تكسير", i: "🏊", slug: "كشف-تسريب-المسابح" },
+  { t: "كشف تسربات المياه", d: "إصلاح فوري مع الضمان", i: "💧", slug: "كشف-تسربات-المياه" },
+  { t: "كشف خطوط الحريق", d: "فحص كامل للتمديدات", i: "🔥", slug: "كشف-خطوط-الحريق" },
+  { t: "تمديد غاز مركزي", d: "أسعار مميزة", i: "🔧", slug: "شركه-تمديد-غاز-مركزي" },
+  { t: "عوازل مائية", d: "ضد الرطوبة والأمطار", i: "☔", slug: "شركة-عوازل-مائيه" },
+  { t: "مكافحة الحشرات", d: "مبيدات مصرح بها", i: "🐜", slug: "شركه-مكافحه-الحشرات" },
+  { t: "غسيل خزانات", d: "تنظيف وتعقيم", i: "🛢️", slug: "غسيل-خزانات-مع-التعقيم" },
+  { t: "تسليك مجاري", d: "بالضغط مع التنظيف", i: "🚿", slug: "شركه-تسليك-مجاري" },
+  { t: "نقل أثاث مع التخزين", d: "مستودعات مستقلة", i: "🚚", slug: "نقل-اثاث-مع-التخزين" },
+  { t: "تنسيق حدائق", d: "جميع المساحات", i: "🌿", slug: "تنسيق-حدائق" },
+  { t: "تركيب جبس", d: "ديكورات جبس بورد", i: "🏠", slug: "تركيب-جبس" },
+];
+
+const serviceHref = (slug: string) => `${SERVICES_BASE}/${encodeURI(slug)}`;
+
+const WA_PATH =
+  "M16 3C9 3 3.3 8.6 3.3 15.5c0 2.3.7 4.4 1.8 6.3L3 29l7.4-1.9c1.8 1 3.8 1.5 5.6 1.5 7 0 12.7-5.6 12.7-12.5S23 3 16 3zm6.9 17.8c-.3.8-1.7 1.5-2.3 1.6-.6.1-1.3.1-2.1-.1-.5-.2-1.1-.4-1.9-.7-3.3-1.4-5.4-4.7-5.6-4.9-.2-.2-1.3-1.7-1.3-3.2s.8-2.3 1.1-2.6c.3-.3.6-.4.8-.4h.6c.2 0 .5-.1.7.5l1 2.3c.1.2.1.4 0 .6l-.4.6-.5.6c-.2.2-.4.4-.2.8.2.4 1 1.6 2.1 2.6 1.4 1.2 2.6 1.6 3 1.8.4.2.6.2.8-.1.2-.3 1-1.2 1.3-1.6.3-.4.5-.3.9-.2l2.1 1c.4.2.7.3.8.5.1.2.1.9-.2 1.7z";
+
+const css = `
+.hd{position:fixed;top:14px;left:0;right:0;z-index:1000;padding:0 clamp(.75rem,3vw,2rem);
+  direction:rtl;font-family:var(--font-body),system-ui,sans-serif;perspective:1400px;pointer-events:none}
+.hd *,.hd *::before,.hd *::after{box-sizing:border-box}
+.hd-wrap{position:relative;max-width:1240px;margin-inline:auto;pointer-events:auto}
+
+.hd-bar{position:relative;display:flex;align-items:center;gap:1rem;height:76px;padding:0 1.1rem;border-radius:26px;
+  background:linear-gradient(180deg,#143c8c 0%,#0a2a6b 55%,#06204f 100%);
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 8px rgba(0,0,0,.28),
+    0 1px 0 #0a4cc4,0 2px 0 #083a96,0 3px 0 #083a96,0 4px 0 #062f80,0 5px 0 #062f80,0 6px 0 #041f4d,0 7px 0 #041f4d,
+    0 22px 30px rgba(0,0,0,.4),0 0 44px rgba(0,174,255,.22);
+  transition:height .3s ease,box-shadow .3s ease}
+.hd-bar::before{content:"";position:absolute;inset:2px 2px 52% 2px;border-radius:24px 24px 50% 50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0));pointer-events:none}
+.hd[data-scrolled="true"] .hd-bar{height:64px}
+
+/* logo */
+.hd-logo{position:relative;display:flex;align-items:center;gap:.6rem;text-decoration:none;flex:none}
+.hd-logo-img{display:block;height:66px;width:auto;object-fit:contain;
+  filter:drop-shadow(0 6px 6px rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(0,174,255,.45));
+  transition:transform .3s ease,height .3s ease}
+.hd-logo:hover .hd-logo-img{transform:scale(1.06) rotate(-2deg)}
+.hd[data-scrolled="true"] .hd-logo-img{height:54px}
+
+/* nav */
+.hd-nav{position:relative;margin-inline:auto}
+.hd-nav ul{display:flex;align-items:center;gap:.3rem;list-style:none;margin:0;padding:0}
+.hd-link{position:relative;display:inline-flex;align-items:center;gap:.4rem;padding:.65rem 1.1rem;border:0;border-radius:15px;
+  font:700 1.02rem/1 var(--font-body),sans-serif;color:#dcefff;text-decoration:none;cursor:pointer;background:transparent;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease,color .18s}
+.hd-link:hover,.hd-link[data-open="true"]{color:#fff;transform:translateY(-3px);
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 1px 0 #0a4cc4,0 2px 0 #083a96,0 3px 0 #062f80,0 10px 14px rgba(0,0,0,.4)}
+.hd-link:active{transform:translateY(0);box-shadow:inset 0 2px 4px rgba(0,0,0,.3),0 1px 0 #083a96}
+.hd-link[aria-current="page"],.hd-link[data-current="true"]{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35);
+  background:linear-gradient(180deg,#38a0ff,#0a4cc4);transform:translateY(-2px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 1px 0 #083a96,0 2px 0 #083a96,0 3px 0 #062f80,0 4px 0 #052a6b,
+    0 10px 14px rgba(0,0,0,.4),0 0 20px rgba(0,174,255,.45)}
+.hd a:focus-visible,.hd button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hd-chev{width:14px;height:14px;transition:transform .25s}
+.hd-link[data-open="true"] .hd-chev{transform:rotate(180deg)}
+
+/* mega dropdown */
+.hd-panel{position:absolute;top:calc(100% + 14px);left:0;right:0;padding:1.3rem;border-radius:28px;
+  background:linear-gradient(180deg,#123a85 0%,#0a2a6b 60%,#06204f 100%);
+  border:1px solid rgba(255,255,255,.22);transform-origin:50% 0;
+  transform:rotateX(-16deg) translateY(-12px);opacity:0;visibility:hidden;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .22s ease,visibility .22s;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 1px 0 #0a4cc4,0 2px 0 #083a96,0 3px 0 #083a96,0 4px 0 #062f80,
+    0 5px 0 #062f80,0 6px 0 #041f4d,0 30px 50px rgba(0,0,0,.5),0 0 50px rgba(0,174,255,.2)}
+.hd-panel::before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px}
+.hd-panel[data-open="true"]{transform:rotateX(0) translateY(0);opacity:1;visibility:visible}
+.hd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.hd-item{display:flex;align-items:center;gap:.85rem;padding:.8rem .9rem;border-radius:20px;text-decoration:none;color:#fff;
+  background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #052a6b;
+  transition:transform .2s ease,box-shadow .2s ease,background .2s}
+.hd-item:hover{transform:translateY(-4px);
+  background:linear-gradient(150deg,rgba(255,255,255,.26),rgba(0,174,255,.18));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 5px 0 #052a6b,0 14px 20px rgba(0,0,0,.4),0 0 22px rgba(0,174,255,.45)}
+.hd-ico{flex:none;width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:1.6rem;
+  background:linear-gradient(180deg,#38c8ff,#0a4cc4);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 #062f80,0 8px 10px rgba(0,0,0,.35)}
+.hd-item strong{display:block;font:800 1.08rem/1.3 var(--font-display),sans-serif;text-shadow:0 2px 0 rgba(4,26,69,.7)}
+.hd-item small{display:block;margin-top:.15rem;font-size:.85rem;color:#bfe9ff}
+.hd-tile-wa{background:linear-gradient(180deg,#4cf08c,#1fb457);border-color:rgba(255,255,255,.4);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 3px 0 #128c4a,0 4px 0 #0b5d33}
+.hd-tile-wa:hover{background:linear-gradient(180deg,#5cf59a,#25c262);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 5px 0 #0b5d33,0 14px 20px rgba(0,0,0,.4),0 0 26px rgba(37,211,102,.55)}
+.hd-tile-wa .hd-ico{background:linear-gradient(180deg,#fff,#d6ffe6);box-shadow:inset 0 2px 0 #fff,0 3px 0 #0b5d33}
+.hd-tile-wa .hd-ico svg{fill:#128c4a}
+.hd-tile-wa small{color:#eafff2}
+
+/* whatsapp button */
+.hd-wa{--edge:#128c4a;--deep:#0b5d33;position:relative;flex:none;display:inline-flex;align-items:center;gap:.6rem;
+  padding:.8rem 1.25rem;border-radius:17px;text-decoration:none;color:#fff;
+  font:800 1.05rem/1 var(--font-display),var(--font-body),sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.25);
+  background:linear-gradient(180deg,#4cf08c,#1fb457);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -3px 5px rgba(0,0,0,.18),
+    0 1px 0 var(--edge),0 2px 0 var(--edge),0 3px 0 var(--edge),0 4px 0 var(--edge),0 5px 0 var(--deep),0 6px 0 var(--deep),
+    0 14px 18px rgba(0,0,0,.4),0 0 26px rgba(37,211,102,.35);
+  transition:transform .15s ease,box-shadow .15s ease,filter .2s}
+.hd-wa::after{content:"";position:absolute;inset:2px 2px 50% 2px;border-radius:15px 15px 40% 40%;
+  background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0));pointer-events:none}
+.hd-wa:hover{transform:translateY(-3px);filter:brightness(1.07)}
+.hd-wa:active{transform:translateY(5px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 1px 0 var(--edge),0 2px 0 var(--deep),0 5px 8px rgba(0,0,0,.5)}
+.hd-wa svg{flex:none;width:24px;height:24px;fill:#fff}
+.hd-wa span{direction:ltr;unicode-bidi:isolate;letter-spacing:.02em}
+
+/* burger */
+.hd-burger{display:none;position:relative;flex:none;width:50px;height:50px;border:0;border-radius:15px;cursor:pointer;padding:0;
+  background:linear-gradient(180deg,#2f8dff,#0a4cc4);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 1px 0 #083a96,0 2px 0 #083a96,0 3px 0 #062f80,0 4px 0 #052a6b,0 10px 14px rgba(0,0,0,.4);
+  transition:transform .15s,box-shadow .15s}
+.hd-burger:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 1px 0 #083a96}
+.hd-burger i{position:absolute;left:14px;right:14px;height:3px;border-radius:3px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.3);
+  transition:transform .3s,opacity .2s,top .3s}
+.hd-burger i:nth-child(1){top:16px}.hd-burger i:nth-child(2){top:23px}.hd-burger i:nth-child(3){top:30px}
+.hd-burger[aria-expanded="true"] i:nth-child(1){top:23px;transform:rotate(45deg)}
+.hd-burger[aria-expanded="true"] i:nth-child(2){opacity:0}
+.hd-burger[aria-expanded="true"] i:nth-child(3){top:23px;transform:rotate(-45deg)}
+
+/* mobile drawer */
+.hd-drawer{display:none}
+
+@media (max-width:1100px){.hd-wa-txt{display:none}.hd-wa{padding:.8rem .9rem}.hd-link{padding:.65rem .8rem}}
+@media (max-width:960px){
+  .hd-nav,.hd-panel{display:none}
+  .hd-burger{display:block}
+  .hd-logo{margin-inline-end:auto}
+  .hd-bar{height:66px;gap:.7rem}
+  .hd-logo-img{height:54px}
+  .hd[data-scrolled="true"] .hd-logo-img{height:48px}
+  .hd-drawer{display:block;position:absolute;top:calc(100% + 12px);left:0;right:0;max-height:calc(100vh - 110px);overflow:auto;
+    padding:1rem;border-radius:26px;background:linear-gradient(180deg,#123a85 0%,#0a2a6b 60%,#06204f 100%);
+    border:1px solid rgba(255,255,255,.22);transform-origin:50% 0;transform:rotateX(-14deg) translateY(-10px);
+    opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility .2s;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 1px 0 #0a4cc4,0 2px 0 #083a96,0 3px 0 #083a96,0 4px 0 #062f80,
+      0 5px 0 #041f4d,0 26px 40px rgba(0,0,0,.5)}
+  .hd-drawer[data-open="true"]{transform:none;opacity:1;visibility:visible}
+  .hd-drawer ul{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+  .hd-drawer .hd-link{width:100%;justify-content:space-between;padding:1rem 1.1rem;font-size:1.1rem;
+    background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 #052a6b}
+  .hd-drawer .hd-link[aria-current="page"],.hd-drawer .hd-link[data-current="true"]{transform:none;
+    background:linear-gradient(180deg,#38a0ff,#0a4cc4);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 3px 0 #062f80}
+  .hd-sub{display:grid;gap:.5rem;margin-top:.6rem;padding:.2rem 0 .2rem .2rem}
+  .hd-sub[hidden]{display:none}
+  .hd-sub .hd-item{padding:.6rem .7rem}
+  .hd-sub .hd-ico{width:42px;height:42px;font-size:1.3rem}
+  .hd-drawer .hd-wa{width:100%;justify-content:center;margin-top:1rem;padding:1.05rem;font-size:1.15rem}
+  .hd-drawer .hd-wa-txt{display:inline}
+}
+@media (prefers-reduced-motion:reduce){
+  .hd *{transition:none!important}
+}
+`;
+
+function Chevron() {
+  return (
+    <svg className="hd-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+export default function Header() {
+  const pathname = usePathname() ?? "/";
+  const [open, setOpen] = useState(false); // desktop dropdown
+  const [mobile, setMobile] = useState(false); // mobile drawer
+  const [mSvc, setMSvc] = useState(false); // mobile services accordion
+  const [scrolled, setScrolled] = useState(false);
+
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const timer = useRef<number | null>(null);
+  const hoverOpened = useRef(false);
+
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const servicesActive = isActive(SERVICES_BASE);
+
+  const closeAll = () => {
+    setOpen(false);
+    setMobile(false);
+    setMSvc(false);
+    hoverOpened.current = false;
+  };
+
+  const cancel = () => {
+    if (timer.current) {
+      window.clearTimeout(timer.current);
+      timer.current = null;
+    }
+  };
+  const enter = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse") return;
+    cancel();
+    hoverOpened.current = true;
+    setOpen(true);
+  };
+  const leave = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse") return;
+    cancel();
+    timer.current = window.setTimeout(() => {
+      setOpen(false);
+      hoverOpened.current = false;
+    }, 180);
+  };
+  const onServicesClick = () => {
+    if (hoverOpened.current) {
+      hoverOpened.current = false; // opened by hover: first click keeps it open
+      return;
+    }
+    setOpen((o) => !o);
+  };
+
+  // shrink on scroll
+  useEffect(() => {
+    const on = () => {
+      const v = window.scrollY > 20;
+      setScrolled((p) => (p === v ? p : v));
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+
+  // Escape, outside click, leaving mobile width
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        setMobile(false);
+      }
+    };
+    const onDown = (e: globalThis.PointerEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false);
+        setMobile(false);
+      }
+    };
+    const onResize = () => {
+      if (window.innerWidth > 960) setMobile(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("resize", onResize);
+      if (timer.current) window.clearTimeout(timer.current);
+    };
+  }, []);
+
+  // lock page scroll while the mobile drawer is open
+  useEffect(() => {
+    document.body.style.overflow = mobile ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobile]);
+
+  const pageLinks = [
+    { label: "من نحن", href: PAGES.about },
+    { label: "اتصل بنا", href: PAGES.contact },
+    { label: "سياسة الخصوصية", href: PAGES.privacy },
+  ];
+
+  const waIcon = (
+    <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+      <path d={WA_PATH} />
+    </svg>
+  );
+
+  return (
+    <header className={`hd ${display.variable} ${body.variable}`} data-scrolled={scrolled} dir="rtl" lang="ar">
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+
+      <div className="hd-wrap" ref={wrapRef}>
+        <div className="hd-bar">
+          <Link href="/" className="hd-logo" aria-label="لغة البيت - الصفحة الرئيسية" onClick={closeAll}>
+            <Image
+              src="/Logo.webp"
+              alt="لغة البيت"
+              width={150}
+              height={100}
+              priority
+              className="hd-logo-img"
+            />
+          </Link>
+
+          <nav className="hd-nav" aria-label="القائمة الرئيسية">
+            <ul>
+              <li>
+                <Link
+                  href="/"
+                  className="hd-link"
+                  aria-current={isActive("/") ? "page" : undefined}
+                  onClick={closeAll}
+                >
+                  الرئيسية
+                </Link>
+              </li>
+
+              <li onPointerEnter={enter} onPointerLeave={leave}>
+                <button
+                  type="button"
+                  className="hd-link"
+                  data-open={open}
+                  data-current={servicesActive}
+                  aria-haspopup="true"
+                  aria-expanded={open}
+                  aria-controls="hd-services-panel"
+                  onClick={onServicesClick}
+                >
+                  الخدمات
+                  <Chevron />
+                </button>
+              </li>
+
+              {pageLinks.map((l) => (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    className="hd-link"
+                    aria-current={isActive(l.href) ? "page" : undefined}
+                    onClick={closeAll}
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <a
+            className="hd-wa"
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`تواصل عبر واتساب ${PHONE_LABEL}`}
+          >
+            {waIcon}
+            <span className="hd-wa-txt">{PHONE_LABEL}</span>
+          </a>
+
+          <button
+            type="button"
+            className="hd-burger"
+            aria-label={mobile ? "إغلاق القائمة" : "فتح القائمة"}
+            aria-expanded={mobile}
+            aria-controls="hd-drawer"
+            onClick={() => setMobile((m) => !m)}
+          >
+            <i />
+            <i />
+            <i />
+          </button>
+        </div>
+
+        {/* desktop mega dropdown */}
+        <div
+          id="hd-services-panel"
+          className="hd-panel"
+          data-open={open}
+          aria-hidden={!open}
+          onPointerEnter={enter}
+          onPointerLeave={leave}
+        >
+          <div className="hd-grid">
+            {services.map((s) => (
+              <Link key={s.slug} href={serviceHref(s.slug)} className="hd-item" onClick={closeAll}>
+                <span className="hd-ico" aria-hidden="true">{s.i}</span>
+                <span>
+                  <strong>{s.t}</strong>
+                  <small>{s.d}</small>
+                </span>
+              </Link>
+            ))}
+            <a className="hd-item hd-tile-wa" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+              <span className="hd-ico" aria-hidden="true">{waIcon}</span>
+              <span>
+                <strong>محتاج استشارة؟</strong>
+                <small>كلمنا على واتساب الآن</small>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        {/* mobile drawer */}
+        <div id="hd-drawer" className="hd-drawer" data-open={mobile} aria-hidden={!mobile}>
+          <ul>
+            <li>
+              <Link
+                href="/"
+                className="hd-link"
+                aria-current={isActive("/") ? "page" : undefined}
+                onClick={closeAll}
+              >
+                الرئيسية
+              </Link>
+            </li>
+            <li>
+              <button
+                type="button"
+                className="hd-link"
+                data-open={mSvc}
+                data-current={servicesActive}
+                aria-expanded={mSvc}
+                onClick={() => setMSvc((v) => !v)}
+              >
+                الخدمات
+                <Chevron />
+              </button>
+              <div className="hd-sub" hidden={!mSvc}>
+                {services.map((s) => (
+                  <Link key={s.slug} href={serviceHref(s.slug)} className="hd-item" onClick={closeAll}>
+                    <span className="hd-ico" aria-hidden="true">{s.i}</span>
+                    <span>
+                      <strong>{s.t}</strong>
+                      <small>{s.d}</small>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </li>
+            {pageLinks.map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  className="hd-link"
+                  aria-current={isActive(l.href) ? "page" : undefined}
+                  onClick={closeAll}
+                >
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <a className="hd-wa" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+            {waIcon}
+            <span className="hd-wa-txt">{PHONE_LABEL}</span>
+          </a>
+        </div>
+      </div>
+    </header>
+  );
+}

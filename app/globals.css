@@ -1,0 +1,387 @@
+@import "tailwindcss";
+
+:root {
+  --brand-navy-deep: #001d4a;
+  --brand-navy: #002b6b;
+  --brand-blue: #0052b4;
+  --brand-blue-hover: #003f8c;
+  --brand-sky: #00a8f3;
+  --brand-sky-light: #38c6ff;
+  --surface-white: #ffffff;
+  --surface-ice: #eff8ff;
+  --surface-ice-soft: #f5faff;
+  --border-ice: #d6ecff;
+  --text-primary: #002b6b;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --ease-weighted: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--surface-white);
+  color: var(--text-primary);
+  font-family: var(--font-arabic), var(--font-geist), system-ui, sans-serif;
+  font-style: normal;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Numeric & monospace utility using Geist Mono */
+.font-data {
+  font-family: var(--font-geist-mono), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   B1 Named Text Styles (Tailwind default type scale steps)
+   ========================================================= */
+
+.heading-1 {
+  font-size: 3.75rem; /* 60px - text-6xl */
+  line-height: 1;     /* 60px */
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.heading-2 {
+  font-size: 3rem;    /* 48px - text-5xl */
+  line-height: 1;     /* 48px */
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.heading-3 {
+  font-size: 2.25rem; /* 36px - text-4xl */
+  line-height: 2.5rem;/* 40px */
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.heading-4 {
+  font-size: 1.875rem;/* 30px - text-3xl */
+  line-height: 2.25rem;/* 36px */
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.heading-5 {
+  font-size: 1.5rem;  /* 24px - text-2xl */
+  line-height: 2rem;  /* 32px */
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.heading-6 {
+  font-size: 1.25rem; /* 20px - text-xl */
+  line-height: 1.75rem;/* 28px */
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+/* Responsive hero heading: Heading 3 on mobile (390px safe) -> Heading 1 on desktop */
+.hero-display {
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .hero-display {
+    font-size: 3rem;
+    line-height: 1.1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-display {
+    font-size: 3.75rem;
+    line-height: 1;
+  }
+}
+
+/* B5 Light Theme Hero Heading Text Gradient (ONLY place gradient is used) */
+.hero-heading-gradient {
+  background-image: linear-gradient(to right, #000000, #666666);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.title-1 {
+  font-size: 1.25rem; /* 20px */
+  line-height: 1.75rem;/* 28px */
+  font-weight: 500;
+}
+
+.title-2 {
+  font-size: 1.125rem;/* 18px */
+  line-height: 1.75rem;/* 28px */
+  font-weight: 500;
+}
+
+.title-3 {
+  font-size: 1rem;    /* 16px */
+  line-height: 1.5rem;/* 24px */
+  font-weight: 500;
+}
+
+.title-4 {
+  font-size: 0.875rem;/* 14px */
+  line-height: 1.25rem;/* 20px */
+  font-weight: 500;
+}
+
+.title-5 {
+  font-size: 0.75rem; /* 12px */
+  line-height: 1rem;  /* 16px */
+  font-weight: 500;
+}
+
+.body-1 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+
+.body-2 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+.body-3 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+
+.body-4 {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+
+.body-5 {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+.body-6 {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+
+.button-lg {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+
+.button-md {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+
+.button-sm {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+
+.button-xsm {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+}
+
+.caption-1 {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+
+.caption-2 {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+}
+
+.caption-3 {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+}
+
+.caption-4 {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+}
+
+.caption-5 {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 400;
+}
+
+/* Reduced Motion compliance (B7) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 200ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* =========================================================
+   Global Architectural Motion Background (Transform & Opacity only)
+   Curve: cubic-bezier(0.22, 1, 0.36, 1) per B7
+   ========================================================= */
+
+@keyframes ambientSonarExpand {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes ambientScanSweep {
+  0% {
+    transform: translate3d(0, -15vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 115vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes ambientFloatPrimary {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(14px, -18px, 0) rotate(3deg);
+    opacity: 1;
+  }
+}
+
+@keyframes ambientFloatSecondary {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate3d(-16px, 16px, 0) rotate(-3deg);
+    opacity: 1;
+  }
+}
+
+@keyframes ambientNodePulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(0.85);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.35);
+    opacity: 1;
+  }
+}
+
+.ambient-sonar-ring {
+  animation: ambientSonarExpand 6.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.ambient-scan-beam {
+  animation: ambientScanSweep 11s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.ambient-float-primary {
+  animation: ambientFloatPrimary 9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.ambient-float-secondary {
+  animation: ambientFloatSecondary 10.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.ambient-node-pulse {
+  animation: ambientNodePulse 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.ambient-delay-1 {
+  animation-delay: 1.2s;
+}
+
+.ambient-delay-2 {
+  animation-delay: 2.2s;
+}
+
+.ambient-delay-3 {
+  animation-delay: 3.4s;
+}
+
+.ambient-delay-4 {
+  animation-delay: 4.4s;
+}
+
+/* Reduced Motion compliance (B7) */
+@media (prefers-reduced-motion: reduce) {
+  .ambient-sonar-ring,
+  .ambient-scan-beam,
+  .ambient-float-primary,
+  .ambient-float-secondary,
+  .ambient-node-pulse {
+    animation: none !important;
+  }
+
+  .ambient-scan-beam {
+    opacity: 0 !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 200ms !important;
+    scroll-behavior: auto !important;
+  }
+}

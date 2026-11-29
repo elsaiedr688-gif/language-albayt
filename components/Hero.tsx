@@ -1,0 +1,497 @@
+"use client";
+
+import { useRef, type PointerEvent } from "react";
+import { Baloo_Bhaijaan_2, Tajawal } from "next/font/google";
+import { ArrowDown, WhatsappLogo } from "@phosphor-icons/react";
+
+const display = Baloo_Bhaijaan_2({
+  subsets: ["arabic", "latin"],
+  weight: ["600", "800"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const body = Tajawal({
+  subsets: ["arabic", "latin"],
+  weight: ["500", "700"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const WHATSAPP_URL =
+  "https://wa.me/966551184634?text=" +
+  encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت");
+
+const HERO_STYLES = `
+.albayt-hero-wrap {
+  --navy-900: #001d4a;
+  --navy-700: #002b6b;
+  --royal: #0052b4;
+  --sky: #00a8f3;
+  --sky-light: #38c6ff;
+  --ice: #d6ecff;
+  --wa: #25d366;
+  --wa-dark: #128c4a;
+  --wa-deep: #0b5d33;
+
+  font-family: var(--font-body), system-ui, sans-serif;
+  background: var(--navy-900);
+  color: #ffffff;
+  overflow-x: clip;
+  position: relative;
+}
+
+.albayt-hero-wrap *,
+.albayt-hero-wrap *::before,
+.albayt-hero-wrap *::after {
+  box-sizing: border-box;
+}
+
+.albayt-hero-section {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  padding: 7.5rem clamp(1.25rem, 5vw, 4rem) 5rem;
+  background:
+    radial-gradient(55% 48% at 24% 48%, rgba(0, 168, 243, 0.28), transparent 70%),
+    radial-gradient(45% 45% at 88% 85%, rgba(0, 82, 180, 0.45), transparent 70%),
+    linear-gradient(160deg, #002b6b 0%, #001d4a 60%, #001233 100%);
+}
+
+.albayt-hero-floor {
+  position: absolute;
+  inset: auto -20% -14% -20%;
+  height: 52%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(0, 168, 243, 0.28) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(90deg, rgba(0, 168, 243, 0.28) 1px, transparent 1px) 0 0 / 64px 64px;
+  transform: perspective(900px) rotateX(68deg);
+  transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, #000 12%, transparent 88%);
+  -webkit-mask-image: linear-gradient(to top, #000 12%, transparent 88%);
+}
+
+.albayt-hero-inner {
+  position: relative;
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(2rem, 4.5vw, 4.5rem);
+}
+
+/* ---------- عمود النصوص والـ CTA ---------- */
+.albayt-hero-copy-perspective {
+  position: relative;
+  z-index: 20;
+  perspective: 1200px;
+}
+
+.albayt-hero-copy {
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--mx, 0) * -3deg)) rotateX(calc(var(--my, 0) * 2.5deg));
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.albayt-hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--ice);
+  border: 1px solid rgba(56, 198, 255, 0.3);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 18px rgba(0, 0, 0, 0.3);
+  transform: translateZ(20px);
+}
+
+.albayt-hero-tag i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--wa);
+  box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.25);
+}
+
+.albayt-hero-title {
+  margin: 1.1rem 0 0.4rem;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: clamp(3rem, 5.6vw, 5.2rem);
+  line-height: 1.08;
+  color: #eff8ff;
+  transform: translateZ(50px);
+  text-shadow:
+    0 1px 0 #7fcfff,
+    0 2px 0 #38c6ff,
+    0 3px 0 #00a8f3,
+    0 4px 0 #0077d4,
+    0 5px 0 #0052b4,
+    0 6px 0 #003f8c,
+    0 7px 0 #002b6b,
+    0 8px 0 #001d4a,
+    0 16px 22px rgba(0, 0, 0, 0.5),
+    0 0 48px rgba(0, 168, 243, 0.35);
+}
+
+.albayt-hero-lead {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+  font-weight: 700;
+  color: #ffffff;
+  transform: translateZ(35px);
+  text-shadow: 0 3px 0 rgba(0, 29, 74, 0.8), 0 8px 16px rgba(0, 0, 0, 0.35);
+}
+
+.albayt-hero-sub {
+  max-width: 34rem;
+  margin: 0 0 2rem;
+  color: var(--ice);
+  font-size: 1.05rem;
+  line-height: 1.85;
+  transform: translateZ(20px);
+}
+
+.albayt-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  transform: translateZ(40px);
+}
+
+/* ---------- الأزرار ثلاثية الأبعاد ---------- */
+.albayt-hero-btn {
+  --face-top: #4cf08c;
+  --face-bot: #1fb457;
+  --edge: var(--wa-dark);
+  --edge-deep: var(--wa-deep);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.95rem 1.75rem;
+  border-radius: 18px;
+  text-decoration: none;
+  cursor: pointer;
+  font: 800 1.12rem/1.2 var(--font-display), var(--font-body), sans-serif;
+  color: #ffffff;
+  background: linear-gradient(180deg, var(--face-top), var(--face-bot));
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.18),
+    0 1px 0 var(--edge),
+    0 2px 0 var(--edge),
+    0 3px 0 var(--edge),
+    0 4px 0 var(--edge),
+    0 5px 0 var(--edge-deep),
+    0 6px 0 var(--edge-deep),
+    0 16px 22px rgba(0, 0, 0, 0.4),
+    0 0 28px rgba(37, 211, 102, 0.3);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s;
+}
+
+.albayt-hero-btn::after {
+  content: "";
+  position: absolute;
+  inset: 2px 2px 52% 2px;
+  border-radius: 16px 16px 40% 40%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.albayt-hero-btn:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.06);
+}
+
+.albayt-hero-btn:active {
+  transform: translateY(5px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2),
+    0 1px 0 var(--edge),
+    0 2px 0 var(--edge-deep),
+    0 6px 10px rgba(0, 0, 0, 0.45);
+}
+
+.albayt-hero-btn:focus-visible {
+  outline: 3px solid var(--sky-light);
+  outline-offset: 4px;
+}
+
+.albayt-hero-pulse::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 24px;
+  border: 2px solid rgba(37, 211, 102, 0.65);
+  animation: albaytHeroPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes albaytHeroPulse {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+.albayt-hero-alt {
+  --face-top: #38c6ff;
+  --face-bot: #0052b4;
+  --edge: #003f8c;
+  --edge-deep: #002b6b;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.2),
+    0 1px 0 var(--edge),
+    0 2px 0 var(--edge),
+    0 3px 0 var(--edge),
+    0 4px 0 var(--edge),
+    0 5px 0 var(--edge-deep),
+    0 6px 0 var(--edge-deep),
+    0 16px 22px rgba(0, 0, 0, 0.4),
+    0 0 26px rgba(0, 168, 243, 0.3);
+}
+
+/* ---------- عمود الفيديو الـ 3D ---------- */
+.albayt-hero-video-wrap {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  perspective: 1500px;
+}
+
+.albayt-hero-video-glow {
+  position: absolute;
+  inset: -12% -6%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 168, 243, 0.34), transparent 68%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.albayt-hero-frame {
+  position: relative;
+  width: 100%;
+  padding: 10px;
+  border-radius: 28px;
+  background: linear-gradient(150deg, #38c6ff, #0052b4 48%, #002b6b);
+  transform: rotateY(calc(5deg + var(--mx, 0) * 4deg))
+    rotateX(calc(3deg + var(--my, 0) * -3deg));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  box-shadow:
+    0 1px 0 #003f8c,
+    0 2px 0 #003f8c,
+    0 3px 0 #003f8c,
+    0 4px 0 #002b6b,
+    0 5px 0 #002b6b,
+    0 6px 0 #001d4a,
+    0 30px 46px rgba(0, 0, 0, 0.58),
+    0 0 54px rgba(0, 168, 243, 0.32);
+}
+
+.albayt-hero-frame:hover {
+  transform: rotateY(0deg) rotateX(0deg) translateY(-6px);
+  box-shadow:
+    0 1px 0 #003f8c,
+    0 2px 0 #003f8c,
+    0 3px 0 #002b6b,
+    0 4px 0 #002b6b,
+    0 5px 0 #001d4a,
+    0 36px 56px rgba(0, 0, 0, 0.65),
+    0 0 68px rgba(0, 168, 243, 0.45);
+}
+
+.albayt-hero-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 20px;
+  background: #001233;
+}
+
+.albayt-hero-frame::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 20px;
+  pointer-events: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), transparent 28%);
+}
+
+/* ---------- الاستجابة لكل المقاسات ---------- */
+@media (max-width: 1024px) {
+  .albayt-hero-section {
+    min-height: auto;
+    padding-top: 7rem;
+    padding-bottom: 4rem;
+  }
+
+  .albayt-hero-inner {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 2.75rem;
+  }
+
+  .albayt-hero-sub {
+    margin-inline: auto;
+  }
+
+  .albayt-hero-actions {
+    justify-content: center;
+  }
+
+  .albayt-hero-frame {
+    max-width: 760px;
+    margin-inline: auto;
+    transform: rotateX(5deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .albayt-hero-section {
+    padding-top: 6.5rem;
+    padding-bottom: 3rem;
+  }
+
+  .albayt-hero-frame {
+    border-radius: 20px;
+    padding: 7px;
+  }
+
+  .albayt-hero-video,
+  .albayt-hero-frame::after {
+    border-radius: 14px;
+  }
+
+  .albayt-hero-frame::after {
+    inset: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .albayt-hero-pulse::before {
+    animation: none;
+  }
+
+  .albayt-hero-copy,
+  .albayt-hero-frame {
+    transition: none;
+    transform: none;
+  }
+}
+`;
+
+export default function HeroSection() {
+  const heroRef = useRef<HTMLElement>(null);
+
+  const onMove = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const el = heroRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    const my = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    el.style.setProperty("--mx", mx.toFixed(3));
+    el.style.setProperty("--my", my.toFixed(3));
+  };
+
+  const onLeave = () => {
+    heroRef.current?.style.setProperty("--mx", "0");
+    heroRef.current?.style.setProperty("--my", "0");
+  };
+
+  return (
+    <div
+      id="hero"
+      className={`albayt-hero-wrap ${display.variable} ${body.variable}`}
+      dir="rtl"
+      lang="ar"
+    >
+      <style dangerouslySetInnerHTML={{ __html: HERO_STYLES }} />
+
+      <section
+        ref={heroRef}
+        className="albayt-hero-section"
+        onPointerMove={onMove}
+        onPointerLeave={onLeave}
+      >
+        <div className="albayt-hero-floor" aria-hidden="true" />
+
+        <div className="albayt-hero-inner">
+          {/* العمود الأيمن: الكلام المكتوب والـ Call To Action */}
+          <div className="albayt-hero-copy-perspective">
+            <div className="albayt-hero-copy">
+              <span className="albayt-hero-tag">
+                <i /> متاحون الآن في الرياض · 055 118 4634
+              </span>
+
+              <h1 className="albayt-hero-title">لغة البيت</h1>
+              <p className="albayt-hero-lead">كل ما يحتاجه بيتك في مكان واحد</p>
+              <p className="albayt-hero-sub">
+                كشف تسربات المياه والمسابح بدون تكسير، عوازل مائية، تمديد غاز
+                مركزي، مكافحة حشرات، تسليك مجاري، نقل أثاث وتنسيق حدائق مع ضمان
+                معتمد على الإصلاح وأحدث الأجهزة الإلكترونية.
+              </p>
+
+              <div className="albayt-hero-actions">
+                <a
+                  className="albayt-hero-btn albayt-hero-pulse"
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <WhatsappLogo size={24} weight="fill" aria-hidden="true" />
+                  <span>تواصل واتساب الآن</span>
+                </a>
+                <a className="albayt-hero-btn albayt-hero-alt" href="#services">
+                  <span>شاهد خدماتنا</span>
+                  <ArrowDown size={20} weight="bold" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* العمود الأيسر: الفيديو داخل الإطار الـ 3D */}
+          <div
+            className="albayt-hero-video-wrap"
+            aria-label="عرض ميداني لخدمات لغة البيت"
+          >
+            <div className="albayt-hero-video-glow" aria-hidden="true" />
+            <div className="albayt-hero-frame">
+              <video
+                className="albayt-hero-video"
+                src="/hero.mp4"
+                autoPlay
+                muted
+                loop
+                playsInline
+                controls
+                preload="metadata"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
