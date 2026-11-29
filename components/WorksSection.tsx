@@ -1,15 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { Baloo_Bhaijaan_2, Tajawal } from "next/font/google";
-import {
-  CaretLeft,
-  CaretRight,
-  FilmSlate,
-  Play,
-  WhatsappLogo,
-  X,
-} from "@phosphor-icons/react";
 
 const display = Baloo_Bhaijaan_2({
   subsets: ["arabic", "latin"],
@@ -17,7 +9,6 @@ const display = Baloo_Bhaijaan_2({
   variable: "--font-display",
   display: "swap",
 });
-
 const body = Tajawal({
   subsets: ["arabic", "latin"],
   weight: ["500", "700"],
@@ -25,947 +16,305 @@ const body = Tajawal({
   display: "swap",
 });
 
-/* ---------- إعدادات سهلة التعديل ---------- */
-// لو الفيديوهات داخل public مباشرة اتركه فارغاً ""، ولو داخل public/works اجعله "/works"
-const VIDEO_BASE = "";
-const WA_NUMBER = "966551184634";
+const VIDEO_BASE = ""; 
+const SECONDS_PER_VIDEO = 7; 
+const REVERSE = false; 
+const WA_URL =
+  "https://wa.me/966551184634?text=" +
+  encodeURIComponent("السلام عليكم، شاهدت أعمالكم وأريد الاستفسار عن خدماتكم");
 
-type WorkVideo = {
-  id: string;
-  file: string;
-  title: string;
-  category: string;
-  desc: string;
-};
-
-const WORKS: WorkVideo[] = [
-  {
-    id: "work-a",
-    file: "a.mp4",
-    title: "كشف تسربات المياه إلكترونياً",
-    category: "كشف تسربات المياه",
-    desc: "فحص دقيق بأحدث الأجهزة الإلكترونية وتحديد موقع التسرب بدون تكسير.",
-  },
-  {
-    id: "work-b",
-    file: "b.mp4",
-    title: "فحص وكشف تسريب المسابح",
-    category: "كشف تسريب المسابح",
-    desc: "معاينة شاملة لهيكل وتمديدات المسبح مع الإصلاح الفوري والضمان.",
-  },
-  {
-    id: "work-c",
-    file: "c.mp4",
-    title: "فحص تمديدات خطوط الحريق",
-    category: "خطوط الحريق",
-    desc: "اختبار كامل لضغط وسلامة شبكات الإطفاء بأجهزة قياس معتمدة.",
-  },
-  {
-    id: "work-d",
-    file: "d.mp4",
-    title: "تنفيذ وتمديد الغاز المركزي",
-    category: "تمديد غاز مركزي",
-    desc: "تنفيذ متقن لتمديدات الغاز المركزي وفق أعلى معايير الأمان.",
-  },
-  {
-    id: "work-e",
-    file: "e.mp4",
-    title: "تطبيق العوازل المائية للأسطح",
-    category: "عوازل مائية",
-    desc: "حماية كاملة للأسطح والخزانات من تسرب مياه الأمطار والرطوبة.",
-  },
-  {
-    id: "work-f",
-    file: "f.mp4",
-    title: "غسيل وتعقيم خزانات المياه",
-    category: "غسيل خزانات",
-    desc: "تنظيف شامل وتعقيم آمن للخزانات وفق خطوات مدروسة بعيداً عن التلوث.",
-  },
-  {
-    id: "work-g",
-    file: "g.mp4",
-    title: "تسليك المجاري بالضغط العالي",
-    category: "تسليك مجاري",
-    desc: "تسليك فوري وتنظيف شامل للشبكة بأحدث معدات الضغط.",
-  },
+const WORKS = [
+  { file: "a.mp4", title: "من أعمالنا - فيديو 1" },
+  { file: "b.mp4", title: "من أعمالنا - فيديو 2" },
+  { file: "c.mp4", title: "من أعمالنا - فيديو 3" },
+  { file: "d.mp4", title: "من أعمالنا - فيديو 4" },
+  { file: "e.mp4", title: "من أعمالنا - فيديو 5" },
+  { file: "f.mp4", title: "من أعمالنا - فيديو 6" },
+  { file: "g.mp4", title: "من أعمالنا - فيديو 7" },
 ];
 
-const videoSrc = (file: string) => `${VIDEO_BASE}/${file}`;
+const src = (file: string) => `${VIDEO_BASE}/${file}`;
 
-const buildWorkWhatsApp = (work: WorkVideo) =>
-  `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
-    `السلام عليكم، شاهدت فيديو "${work.title}" في قسم أعمالكم وأرغب في طلب نفس الخدمة بالرياض.`
-  )}`;
+const css = `
+.wk{--ice:#bfe9ff;position:relative;overflow:hidden;direction:rtl;color:#fff;font-family:var(--font-body),system-ui,sans-serif;
+  padding:clamp(4rem,8vw,7rem) 0 clamp(5rem,9vw,8rem);
+  background:radial-gradient(45% 35% at 20% 10%,rgba(0,174,255,.25),transparent 70%),
+    radial-gradient(40% 40% at 90% 95%,rgba(10,76,196,.45),transparent 70%),
+    linear-gradient(180deg,#041a45 0%,#06255f 55%,#041a45 100%)}
+.wk *,.wk *::before,.wk *::after{box-sizing:border-box}
 
-const WORKS_STYLES = `
-.albayt-wrk3d {
-  --navy-900: #001d4a;
-  --navy-700: #002b6b;
-  --royal: #0052b4;
-  --sky: #00a8f3;
-  --sky-light: #38c6ff;
-  --ice: #d6ecff;
-  --wa: #25d366;
-  --wa-dark: #128c4a;
-  --wa-deep: #0b5d33;
+.wk-head{position:relative;text-align:center;padding:0 clamp(1.25rem,6vw,6rem);margin-bottom:clamp(2rem,4vw,3rem)}
+.wk-h2{margin:0;font-family:var(--font-display),sans-serif;font-weight:800;font-size:clamp(3rem,7vw,5.2rem);line-height:1.1;color:#e8f6ff;
+  text-shadow:0 1px 0 #7fcfff,0 2px 0 #4db8ff,0 3px 0 #1f8fe6,0 4px 0 #0f6fd0,0 5px 0 #0a56b0,0 6px 0 #08418f,
+    0 7px 0 #063376,0 8px 0 #052a63,0 14px 18px rgba(0,0,0,.5),0 0 50px rgba(0,174,255,.4)}
+.wk-bar{width:96px;height:9px;margin:1rem auto 1.4rem;border-radius:9px;background:linear-gradient(90deg,#38c8ff,#0a4cc4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #083a96,0 2px 0 #083a96,0 3px 0 #052a6b,0 10px 14px rgba(0,0,0,.4),0 0 20px rgba(0,174,255,.5)}
+.wk-lead{max-width:52rem;margin:0 auto;color:#d6ecff;font-size:clamp(1.05rem,1.6vw,1.22rem);line-height:2}
 
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  direction: rtl;
-  color: #ffffff;
-  font-family: var(--font-body), system-ui, sans-serif;
-  padding: clamp(4rem, 8vw, 7rem) 0 clamp(4.5rem, 8vw, 7.5rem);
-  background:
-    radial-gradient(52% 45% at 50% 45%, rgba(0, 168, 243, 0.25), transparent 70%),
-    radial-gradient(40% 40% at 12% 85%, rgba(0, 82, 180, 0.44), transparent 70%),
-    linear-gradient(180deg, #001233 0%, #001d4a 52%, #002b6b 100%);
-  border-top: 1px solid rgba(56, 198, 255, 0.16);
+/* ticker */
+.wk-ticker{position:relative;perspective:1400px}
+.wk-ticker::before{content:"";position:absolute;left:0;right:0;top:1.6rem;bottom:2.6rem;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+  border-block:1px solid rgba(120,210,255,.35);box-shadow:0 0 40px rgba(0,174,255,.18),inset 0 0 40px rgba(0,174,255,.08)}
+.wk-lane{position:relative;direction:ltr;overflow:hidden;padding:2.4rem 0 3.4rem;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.wk-track{display:flex;width:max-content;animation:wkMove calc(var(--n) * ${SECONDS_PER_VIDEO}s) linear infinite}
+.wk[data-reverse="true"] .wk-track{animation-direction:reverse}
+.wk-track:hover,.wk-track:focus-within,.wk[data-modal="true"] .wk-track,.wk[data-view="false"] .wk-track{animation-play-state:paused}
+@keyframes wkMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.wk-set{display:flex;flex:none;gap:1.7rem;padding-right:1.7rem}
+
+.wk-label{position:absolute;z-index:4;top:50%;right:clamp(.75rem,5vw,5rem);transform:translateY(-62%);
+  display:inline-flex;align-items:center;gap:.7rem;padding:.9rem 1.5rem;border-radius:18px;
+  font:800 1.25rem/1 var(--font-display),sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);
+  background:linear-gradient(180deg,#2f8dff,#0a4cc4);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 1px 0 #083a96,0 2px 0 #083a96,0 3px 0 #083a96,0 4px 0 #062f80,0 5px 0 #062f80,0 6px 0 #052a6b,
+    0 16px 22px rgba(0,0,0,.45),0 0 30px rgba(0,174,255,.45)}
+.wk-label i{width:.8rem;height:.8rem;border-radius:50%;background:#4cf08c;box-shadow:0 0 0 4px rgba(76,240,140,.3);animation:wkBlink 1.4s ease-in-out infinite}
+@keyframes wkBlink{50%{opacity:.35;box-shadow:0 0 0 8px rgba(76,240,140,0)}}
+
+.wk-card{position:relative;flex:none;direction:rtl;width:clamp(270px,25vw,370px);aspect-ratio:16/10;padding:8px;border:0;border-radius:24px;cursor:pointer;
+  font:inherit;color:#fff;text-align:center;background:linear-gradient(150deg,#7fe0ff,#0a4cc4 45%,#052a6b);
+  transform:perspective(900px) rotateX(0) translateY(0) scale(1);
+  box-shadow:0 1px 0 #083a96,0 2px 0 #083a96,0 3px 0 #083a96,0 4px 0 #062f80,0 5px 0 #062f80,0 6px 0 #052a6b,0 7px 0 #052a6b,
+    0 24px 30px rgba(0,0,0,.45),0 0 30px rgba(0,174,255,.2);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.wk-card:hover,.wk-card:focus-visible{transform:perspective(900px) rotateX(6deg) translateY(-14px) scale(1.07);
+  box-shadow:0 1px 0 #083a96,0 2px 0 #083a96,0 3px 0 #083a96,0 4px 0 #062f80,0 5px 0 #062f80,0 6px 0 #052a6b,0 7px 0 #052a6b,
+    0 40px 46px rgba(0,0,0,.5),0 0 50px rgba(0,174,255,.6)}
+.wk-card:focus-visible{outline:3px solid #fff;outline-offset:5px}
+.wk-vid{display:block;width:100%;height:100%;object-fit:cover;border-radius:17px;background:#020e2a}
+.wk-card::after{content:"";position:absolute;inset:8px;border-radius:17px;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.22),transparent 30%)}
+.wk-play{position:absolute;z-index:2;top:50%;left:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(180deg,#4cf08c,#1fb457);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.65),0 1px 0 #128c4a,0 2px 0 #128c4a,0 3px 0 #128c4a,0 4px 0 #0b5d33,0 5px 0 #0b5d33,0 14px 18px rgba(0,0,0,.45);
+  transition:transform .25s}
+.wk-play svg{width:28px;height:28px;margin-left:4px;fill:#fff;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.wk-card:hover .wk-play,.wk-card:focus-visible .wk-play{transform:scale(1.18)}
+.wk-cap{position:absolute;z-index:2;inset-inline:22px;bottom:20px;padding:.45rem .9rem;border-radius:12px;
+  font:800 .98rem/1.3 var(--font-display),sans-serif;background:rgba(4,26,69,.78);border:1px solid rgba(255,255,255,.25)}
+
+/* modal */
+.wk-modal{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:2rem 1.25rem;overflow:auto;direction:rtl;
+  background:rgba(2,14,42,.9);perspective:1600px;animation:wkFade .25s ease}
+@keyframes wkFade{from{opacity:0}to{opacity:1}}
+.wk-dialog{position:relative;width:min(1000px,100%);padding:10px;border-radius:30px;
+  background:linear-gradient(150deg,#7fe0ff,#0a4cc4 45%,#052a6b);animation:wkPop .5s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 1px 0 #083a96,0 2px 0 #083a96,0 3px 0 #083a96,0 4px 0 #062f80,0 5px 0 #062f80,0 6px 0 #052a6b,0 7px 0 #052a6b,0 8px 0 #041f4d,
+    0 40px 70px rgba(0,0,0,.65),0 0 70px rgba(0,174,255,.4)}
+@keyframes wkPop{from{opacity:0;transform:rotateX(-18deg) translateY(36px) scale(.86)}to{opacity:1;transform:none}}
+.wk-player{display:block;width:100%;max-height:70vh;border-radius:22px 22px 0 0;background:#000}
+.wk-foot{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1rem;padding:1rem 1.1rem .9rem;border-radius:0 0 22px 22px;
+  background:linear-gradient(180deg,#0e327a,#06204f)}
+.wk-foot h3{margin:0;margin-inline-end:auto;font:800 1.25rem/1.3 var(--font-display),sans-serif;text-shadow:0 2px 0 rgba(4,26,69,.7)}
+.wk-btn{position:relative;display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.3rem;border-radius:15px;text-decoration:none;cursor:pointer;border:0;
+  font:800 1rem/1 var(--font-display),var(--font-body),sans-serif;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3);
+  background:linear-gradient(180deg,#2f8dff,#0a4cc4);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 1px 0 #083a96,0 2px 0 #083a96,0 3px 0 #083a96,0 4px 0 #052a6b,0 10px 14px rgba(0,0,0,.4);
+  transition:transform .15s,box-shadow .15s}
+.wk-btn:hover{transform:translateY(-3px)}
+.wk-btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 1px 0 #083a96}
+.wk-btn.wa{background:linear-gradient(180deg,#4cf08c,#1fb457);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 1px 0 #128c4a,0 2px 0 #128c4a,0 3px 0 #128c4a,0 4px 0 #0b5d33,0 10px 14px rgba(0,0,0,.4)}
+.wk-close{position:absolute;z-index:3;top:-18px;left:-10px;width:54px;height:54px;padding:0;border:0;border-radius:50%;cursor:pointer;color:#fff;
+  background:linear-gradient(180deg,#ff6b6b,#d11f2f);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 1px 0 #8f1020,0 2px 0 #8f1020,0 3px 0 #8f1020,0 4px 0 #62101a,0 12px 16px rgba(0,0,0,.5);
+  transition:transform .15s}
+.wk-close:hover{transform:scale(1.1) rotate(90deg)}
+.wk-close svg{width:24px;height:24px}
+.wk a:focus-visible,.wk button:focus-visible,.wk-modal a:focus-visible,.wk-modal button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+@media (max-width:700px){
+  .wk-label{font-size:1rem;padding:.6rem 1rem;right:.75rem;top:.2rem;transform:none}
+  .wk-lane{padding-top:3.6rem}
+  .wk-foot h3{flex-basis:100%}
 }
-
-.albayt-wrk3d *,
-.albayt-wrk3d *::before,
-.albayt-wrk3d *::after {
-  box-sizing: border-box;
-}
-
-.albayt-wrk3d-floor {
-  position: absolute;
-  inset: auto -20% -14% -20%;
-  height: 52%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(rgba(0, 168, 243, 0.24) 1px, transparent 1px) 0 0 / 64px 64px,
-    linear-gradient(90deg, rgba(0, 168, 243, 0.24) 1px, transparent 1px) 0 0 / 64px 64px;
-  transform: perspective(900px) rotateX(68deg);
-  transform-origin: 50% 100%;
-  mask-image: linear-gradient(to top, #000 14%, transparent 88%);
-  -webkit-mask-image: linear-gradient(to top, #000 14%, transparent 88%);
-}
-
-/* ---------- العنوان العلوي ---------- */
-.albayt-wrk3d-head {
-  position: relative;
-  z-index: 10;
-  text-align: center;
-  max-width: 720px;
-  margin: 0 auto clamp(2.25rem, 4.5vw, 3.5rem);
-  padding: 0 1.25rem;
-}
-
-.albayt-wrk3d-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.42rem 1rem;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 0.9rem;
-  color: var(--ice);
-  border: 1px solid rgba(56, 198, 255, 0.34);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 18px rgba(0, 0, 0, 0.28);
-}
-
-.albayt-wrk3d-h2 {
-  margin: 0.9rem 0 0.5rem;
-  font-family: var(--font-display), sans-serif;
-  font-weight: 800;
-  font-size: clamp(2.8rem, 6.2vw, 4.8rem);
-  line-height: 1.1;
-  color: #eff8ff;
-  text-shadow:
-    0 1px 0 #7fcfff,
-    0 2px 0 #38c6ff,
-    0 3px 0 #00a8f3,
-    0 4px 0 #0077d4,
-    0 5px 0 #0052b4,
-    0 6px 0 #003f8c,
-    0 7px 0 #002b6b,
-    0 8px 0 #001d4a,
-    0 16px 20px rgba(0, 0, 0, 0.5),
-    0 0 48px rgba(0, 168, 243, 0.38);
-}
-
-.albayt-wrk3d-bar {
-  width: 96px;
-  height: 9px;
-  margin: 0.9rem auto 1.25rem;
-  border-radius: 9px;
-  background: linear-gradient(90deg, #38c6ff, #0052b4);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 1px 0 #003f8c,
-    0 2px 0 #003f8c,
-    0 3px 0 #002b6b,
-    0 10px 14px rgba(0, 0, 0, 0.4),
-    0 0 22px rgba(0, 168, 243, 0.5);
-}
-
-.albayt-wrk3d-lead {
-  margin: 0;
-  color: var(--ice);
-  font-size: clamp(1rem, 1.5vw, 1.15rem);
-  line-height: 1.9;
-}
-
-/* ---------- شريط الأخبار ثلاثي الأبعاد ---------- */
-.albayt-wrk3d-viewport {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  direction: ltr;
-  padding: 2rem 0 2.75rem;
-  perspective: 1400px;
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    #000 7%,
-    #000 93%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    #000 7%,
-    #000 93%,
-    transparent 100%
-  );
-}
-
-.albayt-wrk3d-track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-  animation: albaytWrkTicker 42s linear infinite;
-}
-
-.albayt-wrk3d-viewport:hover .albayt-wrk3d-track,
-.albayt-wrk3d-viewport:focus-within .albayt-wrk3d-track,
-.albayt-wrk3d-track[data-paused="true"] {
-  animation-play-state: paused;
-}
-
-@keyframes albaytWrkTicker {
-  from {
-    transform: translate3d(-50%, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.albayt-wrk3d-group {
-  display: flex;
-  flex: none;
-  gap: 1.6rem;
-  padding-right: 1.6rem;
-}
-
-/* ---------- كارت الفيديو 3D ---------- */
-.albayt-wrk3d-card {
-  position: relative;
-  flex: none;
-  width: 340px;
-  direction: rtl;
-  text-align: right;
-  padding: 10px;
-  border-radius: 26px;
-  cursor: pointer;
-  color: #ffffff;
-  border: 1px solid rgba(127, 224, 255, 0.36);
-  background: linear-gradient(155deg, #134ca6 0%, #072863 54%, #041b47 100%);
-  transform-style: preserve-3d;
-  transform: rotateY(-6deg) rotateX(4deg);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 1px 0 #0052b4,
-    0 2px 0 #003f8c,
-    0 3px 0 #003f8c,
-    0 4px 0 #002b6b,
-    0 5px 0 #002b6b,
-    0 6px 0 #001d4a,
-    0 22px 32px rgba(0, 0, 0, 0.48),
-    0 0 28px rgba(0, 168, 243, 0.16);
-  transition:
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.3s ease;
-}
-
-.albayt-wrk3d-card:hover {
-  transform: translateY(-10px) rotateY(0deg) rotateX(0deg) scale(1.03);
-  border-color: rgba(56, 198, 255, 0.92);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.65),
-    0 1px 0 #0052b4,
-    0 2px 0 #003f8c,
-    0 3px 0 #003f8c,
-    0 4px 0 #002b6b,
-    0 5px 0 #002b6b,
-    0 6px 0 #001d4a,
-    0 34px 48px rgba(0, 0, 0, 0.58),
-    0 0 46px rgba(0, 168, 243, 0.55);
-}
-
-.albayt-wrk3d-card:active {
-  transform: translateY(-4px) scale(0.99);
-}
-
-.albayt-wrk3d-card:focus-visible {
-  outline: 3px solid var(--sky-light);
-  outline-offset: 4px;
-}
-
-/* إطار الفيديو النقي بدون أي نص فوق الفيديو */
-.albayt-wrk3d-screen {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 16px;
-  overflow: hidden;
-  background: #001233;
-  border: 1px solid rgba(127, 224, 255, 0.28);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-.albayt-wrk3d-video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background: #001233;
-}
-
-.albayt-wrk3d-fallback {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  width: 100%;
-  height: 100%;
-  padding: 1rem;
-  text-align: center;
-  color: var(--ice);
-  background: #00163a;
-  font-size: 0.85rem;
-}
-
-/* شريط المعلومات وزر التشغيل أسفل الفيديو */
-.albayt-wrk3d-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.9rem 0.55rem 0.45rem;
-}
-
-.albayt-wrk3d-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  min-width: 0;
-}
-
-.albayt-wrk3d-cat {
-  width: fit-content;
-  padding: 0.14rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: #7fe0ff;
-  background: rgba(0, 168, 243, 0.18);
-  border: 1px solid rgba(56, 198, 255, 0.28);
-}
-
-.albayt-wrk3d-title {
-  margin: 0;
-  font-family: var(--font-display), sans-serif;
-  font-weight: 800;
-  font-size: 1.04rem;
-  line-height: 1.35;
-  color: #ffffff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.albayt-wrk3d-play-pill {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  color: #ffffff;
-  background: linear-gradient(180deg, #38c6ff, #0052b4);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.6),
-    0 3px 0 #002b6b,
-    0 10px 16px rgba(0, 0, 0, 0.36);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
-}
-
-.albayt-wrk3d-card:hover .albayt-wrk3d-play-pill {
-  transform: scale(1.08);
-  filter: brightness(1.08);
-}
-
-.albayt-wrk3d-hint {
-  position: relative;
-  z-index: 10;
-  text-align: center;
-  margin: 0.25rem 0 0;
-  padding: 0 1.25rem;
-  font-size: 0.9rem;
-  color: rgba(214, 236, 255, 0.78);
-}
-
-/* ---------- نافذة الفيديو المستقلة ثلاثية الأبعاد (Lightbox Modal) ---------- */
-.albayt-wrk3d-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(1rem, 3vw, 2rem);
-  direction: rtl;
-  background: rgba(0, 14, 42, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  perspective: 1600px;
-  animation: albaytWrkFadeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes albaytWrkFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.albayt-wrk3d-modal {
-  position: relative;
-  width: 100%;
-  max-width: 960px;
-  border-radius: 30px;
-  padding: 12px;
-  background: linear-gradient(150deg, #38c6ff 0%, #0052b4 45%, #002b6b 100%);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.55),
-    0 2px 0 #003f8c,
-    0 4px 0 #002b6b,
-    0 6px 0 #002b6b,
-    0 8px 0 #001d4a,
-    0 40px 70px rgba(0, 0, 0, 0.7),
-    0 0 70px rgba(0, 168, 243, 0.42);
-  animation: albaytWrkModalPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes albaytWrkModalPop {
-  from {
-    opacity: 0;
-    transform: translateY(28px) rotateX(10deg) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) rotateX(0deg) scale(1);
-  }
-}
-
-.albayt-wrk3d-modal-inner {
-  border-radius: 20px;
-  overflow: hidden;
-  background: #00163a;
-  border: 1px solid rgba(127, 224, 255, 0.3);
-}
-
-.albayt-wrk3d-modal-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  background: linear-gradient(180deg, #06255f 0%, #001d4a 100%);
-  border-bottom: 1px solid rgba(56, 198, 255, 0.22);
-}
-
-.albayt-wrk3d-modal-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-  min-width: 0;
-}
-
-.albayt-wrk3d-modal-count {
-  padding: 0.2rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #001d4a;
-  background: #7fe0ff;
-}
-
-.albayt-wrk3d-modal-heading h3 {
-  margin: 0;
-  font-family: var(--font-display), sans-serif;
-  font-weight: 800;
-  font-size: clamp(1.1rem, 2.2vw, 1.45rem);
-  color: #ffffff;
-}
-
-.albayt-wrk3d-close {
-  flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  border: 1px solid rgba(127, 224, 255, 0.42);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  color: #ffffff;
-  background: linear-gradient(180deg, #0a4cc4, #002b6b);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 0 #00163a;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s;
-}
-
-.albayt-wrk3d-close:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.12);
-}
-
-.albayt-wrk3d-close:active {
-  transform: translateY(2px);
-}
-
-.albayt-wrk3d-close:focus-visible,
-.albayt-wrk3d-nav-btn:focus-visible,
-.albayt-wrk3d-wa-btn:focus-visible {
-  outline: 3px solid var(--sky-light);
-  outline-offset: 3px;
-}
-
-.albayt-wrk3d-modal-stage {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: 62vh;
-  background: #000c24;
-}
-
-.albayt-wrk3d-modal-video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: #000c24;
-}
-
-.albayt-wrk3d-modal-bottom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  background: linear-gradient(180deg, #001d4a 0%, #001233 100%);
-  border-top: 1px solid rgba(56, 198, 255, 0.22);
-}
-
-.albayt-wrk3d-modal-desc {
-  margin: 0;
-  color: var(--ice);
-  font-size: 0.96rem;
-  line-height: 1.7;
-  max-width: 34rem;
-}
-
-.albayt-wrk3d-modal-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.albayt-wrk3d-nav-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 0.65rem 1rem;
-  border-radius: 14px;
-  border: 1px solid rgba(127, 224, 255, 0.38);
-  cursor: pointer;
-  color: #ffffff;
-  font: 700 0.92rem/1 var(--font-body), sans-serif;
-  background: linear-gradient(180deg, #1b5ec9, #003f8c);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 0 #002052;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s;
-}
-
-.albayt-wrk3d-nav-btn:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.08);
-}
-
-.albayt-wrk3d-nav-btn:active {
-  transform: translateY(2px);
-}
-
-.albayt-wrk3d-wa-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.7rem 1.25rem;
-  border-radius: 14px;
-  text-decoration: none;
-  color: #ffffff;
-  font: 800 0.96rem/1 var(--font-display), var(--font-body), sans-serif;
-  background: linear-gradient(180deg, #4cf08c, #1fb457);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.5),
-    0 3px 0 var(--wa-dark),
-    0 5px 0 var(--wa-deep),
-    0 12px 18px rgba(0, 0, 0, 0.35);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s;
-}
-
-.albayt-wrk3d-wa-btn:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.06);
-}
-
-.albayt-wrk3d-wa-btn:active {
-  transform: translateY(3px);
-}
-
-/* ---------- الاستجابة لكل المقاسات ---------- */
-@media (max-width: 640px) {
-  .albayt-wrk3d-viewport {
-    -webkit-mask-image: linear-gradient(
-      90deg,
-      transparent 0%,
-      #000 3%,
-      #000 97%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      90deg,
-      transparent 0%,
-      #000 3%,
-      #000 97%,
-      transparent 100%
-    );
-  }
-
-  .albayt-wrk3d-card {
-    width: 280px;
-    transform: rotateY(-3deg) rotateX(2deg);
-  }
-
-  .albayt-wrk3d-group {
-    gap: 1rem;
-    padding-right: 1rem;
-  }
-
-  .albayt-wrk3d-modal {
-    border-radius: 22px;
-    padding: 8px;
-  }
-
-  .albayt-wrk3d-modal-inner {
-    border-radius: 14px;
-  }
-
-  .albayt-wrk3d-modal-controls {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .albayt-wrk3d-wa-btn {
-    width: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .albayt-wrk3d-track {
-    animation: none;
-  }
-
-  .albayt-wrk3d-viewport {
-    overflow-x: auto;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  .albayt-wrk3d-card,
-  .albayt-wrk3d-modal,
-  .albayt-wrk3d-overlay {
-    animation: none;
-    transition: none;
-    transform: none;
-  }
+@media (prefers-reduced-motion:reduce){
+  .wk-track{animation:none}
+  .wk-lane{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+  .wk-set[aria-hidden="true"]{display:none}
+  .wk-card,.wk-dialog,.wk-modal,.wk-label i{animation:none;transition:none}
 }
 `;
 
-export default function WorksSection() {
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [failedFiles, setFailedFiles] = useState<Record<string, boolean>>({});
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
-
-  const activeWork = selectedIndex !== null ? WORKS[selectedIndex] : null;
-  const isModalOpen = activeWork !== null;
-
-  const openModal = (index: number) => {
-    setSelectedIndex(index);
+function Card({
+  w,
+  hidden,
+  onOpen,
+}: {
+  w: (typeof WORKS)[number];
+  hidden: boolean;
+  onOpen: (el: HTMLElement) => void;
+}) {
+  const onEnter = (e: PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse") return;
+    e.currentTarget.querySelector("video")?.play().catch(() => {});
   };
-
-  const closeModal = () => {
-    setSelectedIndex(null);
+  const onLeave = (e: PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const v = e.currentTarget.querySelector("video");
+    if (v) {
+      v.pause();
+      v.currentTime = 0.1;
+    }
   };
+  return (
+    <button
+      type="button"
+      className="wk-card"
+      title={w.title}
+      aria-label={`تشغيل الفيديو: ${w.title}`}
+      tabIndex={hidden ? -1 : 0}
+      onClick={(e) => onOpen(e.currentTarget)}
+      onPointerEnter={onEnter}
+      onPointerLeave={onLeave}
+    >
+      <video className="wk-vid" src={`${src(w.file)}#t=0.1`} muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} />
+      <span className="wk-play" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.500a1 1 0 0 0 0-1.800l-12-7.500A1 1 0 0 0 7 4.500z" />
+        </svg>
+      </span>
+      <span className="wk-cap">{w.title}</span>
+    </button>
+  );
+}
 
-  const goNext = () => {
-    setSelectedIndex((prev) =>
-      prev === null ? 0 : (prev + 1) % WORKS.length
-    );
+export default function Works() {
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
+  const [inView, setInView] = useState(true);
+  const sectionRef = useRef<HTMLElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLElement | null>(null);
+
+  const open = (i: number, el: HTMLElement) => {
+    trigger.current = el;
+    setOpenIdx(i);
   };
+  const close = useCallback(() => {
+    setOpenIdx(null);
+    trigger.current?.focus();
+  }, []);
 
-  const goPrev = () => {
-    setSelectedIndex((prev) =>
-      prev === null ? 0 : (prev - 1 + WORKS.length) % WORKS.length
-    );
-  };
-
+  // pause the ticker while off-screen
   useEffect(() => {
-    if (!isModalOpen) return;
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
-    const prevOverflow = document.body.style.overflow;
+  // modal: Esc, focus trap, scroll lock
+  useEffect(() => {
+    if (openIdx === null) return;
+    closeRef.current?.focus();
+    const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeBtnRef.current?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setSelectedIndex(null);
-      } else if (event.key === "ArrowLeft") {
-        setSelectedIndex((prev) =>
-          prev === null ? 0 : (prev + 1) % WORKS.length
-        );
-      } else if (event.key === "ArrowRight") {
-        setSelectedIndex((prev) =>
-          prev === null ? 0 : (prev - 1 + WORKS.length) % WORKS.length
-        );
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        close();
+        return;
+      }
+      if (e.key !== "Tab" || !dialogRef.current) return;
+      const nodes = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>("button, a[href], video[controls]")
+      );
+      if (!nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     };
-
-    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
     };
-  }, [isModalOpen]);
+  }, [openIdx, close]);
 
-  const renderCardsGroup = (groupKey: string, isDuplicate: boolean) => (
-    <div
-      key={groupKey}
-      className="albayt-wrk3d-group"
-      aria-hidden={isDuplicate ? "true" : undefined}
-    >
-      {WORKS.map((work, index) => {
-        const src = videoSrc(work.file);
-        const hasError = Boolean(failedFiles[work.file]);
-
-        return (
-          <button
-            key={`${groupKey}-${work.id}`}
-            type="button"
-            tabIndex={isDuplicate ? -1 : 0}
-            onClick={() => openModal(index)}
-            aria-label={`تشغيل فيديو ${work.title}`}
-            className="albayt-wrk3d-card"
-          >
-            <div className="albayt-wrk3d-screen">
-              {hasError ? (
-                <div className="albayt-wrk3d-fallback">
-                  <FilmSlate size={34} weight="duotone" aria-hidden="true" />
-                  <span>تعذّر تحميل {work.file}</span>
-                </div>
-              ) : (
-                <video
-                  className="albayt-wrk3d-video"
-                  src={src}
-                  autoPlay={!isModalOpen}
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  onError={() =>
-                    setFailedFiles((prev) => ({ ...prev, [work.file]: true }))
-                  }
-                />
-              )}
-            </div>
-
-            <div className="albayt-wrk3d-meta">
-              <div className="albayt-wrk3d-text">
-                <span className="albayt-wrk3d-cat">{work.category}</span>
-                <h3 className="albayt-wrk3d-title">{work.title}</h3>
-              </div>
-
-              <span className="albayt-wrk3d-play-pill" aria-hidden="true">
-                <Play size={20} weight="fill" />
-              </span>
-            </div>
-          </button>
-        );
-      })}
-    </div>
-  );
+  const current = openIdx === null ? null : WORKS[openIdx];
 
   return (
     <section
-      id="works"
-      className={`albayt-wrk3d ${display.variable} ${body.variable}`}
+      ref={sectionRef}
+      className={`wk ${display.variable} ${body.variable}`}
+      data-view={inView}
+      data-modal={openIdx !== null}
+      data-reverse={REVERSE}
       dir="rtl"
       lang="ar"
-      aria-labelledby="works-3d-heading"
+      aria-labelledby="wk-title"
     >
-      <style dangerouslySetInnerHTML={{ __html: WORKS_STYLES }} />
-      <div className="albayt-wrk3d-floor" aria-hidden="true" />
+      <style dangerouslySetInnerHTML={{ __html: css }} />
 
-      <header className="albayt-wrk3d-head">
-        <span className="albayt-wrk3d-badge">
-          <FilmSlate size={18} weight="duotone" aria-hidden="true" />
-          <span>توثيق حي من مواقع التنفيذ بالرياض</span>
-        </span>
-        <h2 id="works-3d-heading" className="albayt-wrk3d-h2">
-          أعمالنا
-        </h2>
-        <div className="albayt-wrk3d-bar" aria-hidden="true" />
-        <p className="albayt-wrk3d-lead">
-          شاهد نماذج حقيقية من أعمال فريق لغة البيت في كشف التسربات بدون تكسير،
-          العوازل، وتمديدات الغاز وخطوط الحريق.
+      <header className="wk-head">
+        <h2 id="wk-title" className="wk-h2">أعمالنا</h2>
+        <div className="wk-bar" aria-hidden="true" />
+        <p className="wk-lead">
+          شاهد نماذج حقيقية من أعمال لغة البيت وجودة التنفيذ. مرّر الماوس على أي فيديو لإيقاف الحركة، واضغط عليه لمشاهدته في نافذة مستقلة.
         </p>
       </header>
 
-      {/* شريط الفيديوهات المتحرك */}
-      <div
-        className="albayt-wrk3d-viewport"
-        aria-label="شريط فيديوهات أعمال لغة البيت"
-      >
-        <div
-          className="albayt-wrk3d-track"
-          data-paused={isModalOpen ? "true" : "false"}
-        >
-          {renderCardsGroup("primary", false)}
-          {renderCardsGroup("duplicate", true)}
+      <div className="wk-ticker">
+        <div className="wk-label">
+          <i aria-hidden="true" />
+          أحدث أعمالنا
+        </div>
+        <div className="wk-lane">
+          <div className="wk-track" style={{ "--n": WORKS.length } as CSSProperties}>
+            <div className="wk-set">
+              {WORKS.map((w, i) => (
+                <Card key={w.file} w={w} hidden={false} onOpen={(el) => open(i, el)} />
+              ))}
+            </div>
+            <div className="wk-set" aria-hidden="true">
+              {WORKS.map((w, i) => (
+                <Card key={`${w.file}-copy`} w={w} hidden onOpen={(el) => open(i, el)} />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
-      <p className="albayt-wrk3d-hint">
-        مرّر الماوس على أي فيديو لإيقاف الشريط · اضغط على الفيديو لفتحه ومشاهدته بالصوت الكامل
-      </p>
-
-      {/* نافذة العرض المستقلة 3D */}
-      {activeWork && selectedIndex !== null && (
+      {current && (
         <div
-          className="albayt-wrk3d-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="works-modal-title"
-          onClick={closeModal}
+          className="wk-modal"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) close();
+          }}
         >
-          <div
-            className="albayt-wrk3d-modal"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="albayt-wrk3d-modal-inner">
-              <div className="albayt-wrk3d-modal-top">
-                <div className="albayt-wrk3d-modal-heading">
-                  <span className="albayt-wrk3d-modal-count" dir="ltr">
-                    {selectedIndex + 1} / {WORKS.length}
-                  </span>
-                  <h3 id="works-modal-title">{activeWork.title}</h3>
-                </div>
-
-                <button
-                  ref={closeBtnRef}
-                  type="button"
-                  onClick={closeModal}
-                  aria-label="إغلاق نافذة الفيديو"
-                  className="albayt-wrk3d-close"
-                >
-                  <X size={20} weight="bold" aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="albayt-wrk3d-modal-stage">
-                {failedFiles[activeWork.file] ? (
-                  <div className="albayt-wrk3d-fallback">
-                    <FilmSlate size={48} weight="duotone" aria-hidden="true" />
-                    <span>
-                      تعذّر تشغيل الملف {videoSrc(activeWork.file)} حالياً. تأكد من وجوده داخل مجلد public.
-                    </span>
-                  </div>
-                ) : (
-                  <video
-                    key={activeWork.file}
-                    className="albayt-wrk3d-modal-video"
-                    src={videoSrc(activeWork.file)}
-                    autoPlay
-                    controls
-                    playsInline
-                    onError={() =>
-                      setFailedFiles((prev) => ({
-                        ...prev,
-                        [activeWork.file]: true,
-                      }))
-                    }
-                  />
-                )}
-              </div>
-
-              <div className="albayt-wrk3d-modal-bottom">
-                <p className="albayt-wrk3d-modal-desc">{activeWork.desc}</p>
-
-                <div className="albayt-wrk3d-modal-controls">
-                  <button
-                    type="button"
-                    onClick={goPrev}
-                    className="albayt-wrk3d-nav-btn"
-                    aria-label="الفيديو السابق"
-                  >
-                    <CaretRight size={18} weight="bold" aria-hidden="true" />
-                    <span>السابق</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={goNext}
-                    className="albayt-wrk3d-nav-btn"
-                    aria-label="الفيديو التالي"
-                  >
-                    <span>التالي</span>
-                    <CaretLeft size={18} weight="bold" aria-hidden="true" />
-                  </button>
-
-                  <a
-                    href={buildWorkWhatsApp(activeWork)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="albayt-wrk3d-wa-btn"
-                  >
-                    <WhatsappLogo size={20} weight="fill" aria-hidden="true" />
-                    <span>اطلب نفس الخدمة</span>
-                  </a>
-                </div>
-              </div>
+          <div className="wk-dialog" ref={dialogRef} role="dialog" aria-modal="true" aria-label={current.title}>
+            <button type="button" className="wk-close" ref={closeRef} onClick={close} aria-label="إغلاق الفيديو" title="إغلاق">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+            <video
+              key={current.file}
+              className="wk-player"
+              src={src(current.file)}
+              controls
+              autoPlay
+              playsInline
+              title={current.title}
+              aria-label={current.title}
+            />
+            <div className="wk-foot">
+              <h3>{current.title}</h3>
+              <a className="wk-btn" href={src(current.file)} target="_blank" rel="noopener noreferrer" title={`فتح ${current.title} في صفحة مستقلة`}>
+                فتح في صفحة مستقلة
+              </a>
+              <a className="wk-btn wa" href={WA_URL} target="_blank" rel="noopener noreferrer" title="اطلب خدمتك عبر واتساب">
+                اطلب خدمتك الآن
+              </a>
             </div>
           </div>
         </div>

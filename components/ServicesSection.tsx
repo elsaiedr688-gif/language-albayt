@@ -592,6 +592,7 @@ export default function ServicesSection() {
                     <Link
                       key={s.slug}
                       href={`/our-services/${encodeURI(s.slug)}`}
+                      title={`${s.t} - ${s.d}`}
                       className="albayt-svc3d-card"
                       style={{ "--i": i } as CSSProperties}
                     >

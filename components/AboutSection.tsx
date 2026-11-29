@@ -814,6 +814,7 @@ export default function AboutSection() {
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
+              title="تواصل معنا عبر واتساب - لغة البيت"
               className="albayt-ab3d-btn"
             >
               <WhatsappLogo size={22} weight="fill" aria-hidden="true" />
@@ -822,6 +823,7 @@ export default function AboutSection() {
 
             <a
               href={`tel:${PHONE_E164}`}
+              title={`اتصال مباشر على ${PHONE_DISPLAY}`}
               className="albayt-ab3d-btn albayt-ab3d-btn-call"
             >
               <PhoneCall size={22} weight="duotone" aria-hidden="true" />
@@ -866,6 +868,7 @@ export default function AboutSection() {
                         className="albayt-ab3d-img"
                         src={slide.img}
                         alt={`${slide.title} | لغة البيت`}
+                        title={`${slide.title} | لغة البيت`}
                         width={520}
                         height={520}
                         onError={() =>

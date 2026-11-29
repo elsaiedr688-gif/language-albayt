@@ -1002,6 +1002,7 @@ export default function CompanySection() {
                       <Image
                         src={imgSrc(item.file)}
                         alt={item.alt}
+                        title={`${item.title} | لغة البيت`}
                         width={640}
                         height={400}
                         className="albayt-co3d-img"
@@ -1131,6 +1132,7 @@ export default function CompanySection() {
                 href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                title="تواصل واتساب الآن - لغة البيت"
                 className="albayt-co3d-btn"
               >
                 <WhatsappLogo size={20} weight="fill" aria-hidden="true" />
@@ -1138,6 +1140,7 @@ export default function CompanySection() {
               </a>
               <a
                 href={`tel:${PHONE_E164}`}
+                title={`اتصال مباشر على ${PHONE_DISPLAY}`}
                 className="albayt-co3d-btn albayt-co3d-btn-call"
               >
                 <PhoneCall size={20} weight="duotone" aria-hidden="true" />
@@ -1189,6 +1192,7 @@ export default function CompanySection() {
                   <Image
                     src={imgSrc(activePhoto.file)}
                     alt={activePhoto.alt}
+                    title={`${activePhoto.title} | لغة البيت`}
                     width={1200}
                     height={750}
                     className="albayt-co3d-modal-img"
