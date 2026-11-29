@@ -103,21 +103,25 @@ export const PRIVACY_JUMP_LINKS = [
 
 export const PRIVACY_HERO_METRICS: PrivacyHighlight[] = [
   {
+    id: "metric-https",
     value: "0%",
     label: "بيع أو تأجير للبيانات",
     note: "لا نبيع ولا نشارك رقمك أو عنوانك مع أي جهات تسويقية",
   },
   {
+    id: "metric-https",
     value: "HTTPS",
     label: "تشفير اتصال كامل",
     note: "جميع جلسات التصفح والتواصل محمية ببروتوكول أمان مشفر",
   },
   {
+    id: "metric-pdpl",
     value: "PDPL",
     label: "التزام بالنظام السعودي",
     note: "سياسات متوافقة مع نظام حماية البيانات الشخصية بالمملكة",
   },
   {
+    id: "metric-24h",
     value: "24h",
     label: "استجابة لطلبات الحذف",
     note: "معالجة سريعة لطلبات التعديل أو الحذف عبر تواصل مباشر",
