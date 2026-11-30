@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type PointerEvent } from "react";
+import { useEffect, useRef, type PointerEvent } from "react";
 import { Baloo_Bhaijaan_2, Tajawal } from "next/font/google";
 import { ArrowDown, WhatsappLogo } from "@phosphor-icons/react";
 
@@ -87,7 +87,6 @@ const HERO_STYLES = `
   gap: clamp(2rem, 4.5vw, 4.5rem);
 }
 
-/* ---------- عمود النصوص والـ CTA ---------- */
 .albayt-hero-copy-perspective {
   position: relative;
   z-index: 20;
@@ -170,7 +169,6 @@ const HERO_STYLES = `
   transform: translateZ(40px);
 }
 
-/* ---------- الأزرار ثلاثية الأبعاد ---------- */
 .albayt-hero-btn {
   --face-top: #4cf08c;
   --face-bot: #1fb457;
@@ -271,7 +269,6 @@ const HERO_STYLES = `
     0 0 26px rgba(0, 168, 243, 0.3);
 }
 
-/* ---------- عمود الفيديو الـ 3D ---------- */
 .albayt-hero-video-wrap {
   position: relative;
   z-index: 10;
@@ -327,6 +324,7 @@ const HERO_STYLES = `
   object-fit: cover;
   border-radius: 20px;
   background: #001233;
+  pointer-events: none;
 }
 
 .albayt-hero-frame::after {
@@ -338,7 +336,6 @@ const HERO_STYLES = `
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), transparent 28%);
 }
 
-/* ---------- الاستجابة لكل المقاسات ---------- */
 @media (max-width: 1024px) {
   .albayt-hero-section {
     min-height: auto;
@@ -403,6 +400,32 @@ const HERO_STYLES = `
 
 export default function HeroSection() {
   const heroRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+
+    vid.muted = true;
+    vid.defaultMuted = true;
+
+    const tryPlay = () => {
+      if (vid.paused) {
+        vid.play().catch(() => {});
+      }
+    };
+
+    tryPlay();
+    vid.addEventListener("canplay", tryPlay);
+    window.addEventListener("pointerdown", tryPlay, { once: true, passive: true });
+    window.addEventListener("scroll", tryPlay, { once: true, passive: true });
+
+    return () => {
+      vid.removeEventListener("canplay", tryPlay);
+      window.removeEventListener("pointerdown", tryPlay);
+      window.removeEventListener("scroll", tryPlay);
+    };
+  }, []);
 
   const onMove = (e: PointerEvent<HTMLElement>) => {
     if (e.pointerType !== "mouse") return;
@@ -438,7 +461,6 @@ export default function HeroSection() {
         <div className="albayt-hero-floor" aria-hidden="true" />
 
         <div className="albayt-hero-inner">
-          {/* العمود الأيمن: الكلام المكتوب والـ Call To Action */}
           <div className="albayt-hero-copy-perspective">
             <div className="albayt-hero-copy">
               <span className="albayt-hero-tag">
@@ -459,11 +481,16 @@ export default function HeroSection() {
                   href={WHATSAPP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
+                  title="تواصل واتساب الآن - لغة البيت"
                 >
                   <WhatsappLogo size={24} weight="fill" aria-hidden="true" />
                   <span>تواصل واتساب الآن</span>
                 </a>
-                <a className="albayt-hero-btn albayt-hero-alt" href="#services">
+                <a
+                  className="albayt-hero-btn albayt-hero-alt"
+                  href="#services"
+                  title="شاهد خدماتنا - لغة البيت"
+                >
                   <span>شاهد خدماتنا</span>
                   <ArrowDown size={20} weight="bold" aria-hidden="true" />
                 </a>
@@ -471,7 +498,6 @@ export default function HeroSection() {
             </div>
           </div>
 
-          {/* العمود الأيسر: الفيديو داخل الإطار الـ 3D */}
           <div
             className="albayt-hero-video-wrap"
             aria-label="عرض ميداني لخدمات لغة البيت"
@@ -479,14 +505,14 @@ export default function HeroSection() {
             <div className="albayt-hero-video-glow" aria-hidden="true" />
             <div className="albayt-hero-frame">
               <video
+                ref={videoRef}
                 className="albayt-hero-video"
                 src="/hero.mp4"
                 autoPlay
                 muted
                 loop
                 playsInline
-                controls
-                preload="metadata"
+                preload="auto"
               />
             </div>
           </div>

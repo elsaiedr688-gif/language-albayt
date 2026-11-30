@@ -4,7 +4,10 @@ import ServicesSection from "@/components/ServicesSection";
 import Team from "@/components/Team";
 import AboutSection from "@/components/AboutSection";
 import WorksSection from "@/components/WorksSection";
+import Testimonials from "@/components/Testimonials";
 import CompanySection from "@/components/CompanySection";
+import ContactSection from "@/components/ContactSection";
+import MapSection from "@/components/MapSection";
 
 export default function HomePage() {
   return (
@@ -16,7 +19,10 @@ export default function HomePage() {
         <Team />
         <AboutSection />
         <WorksSection />
+        <Testimonials />
         <CompanySection />
+        <ContactSection />
+        <MapSection />
       </main>
     </>
   );

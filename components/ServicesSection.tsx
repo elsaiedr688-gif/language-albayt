@@ -1,21 +1,10 @@
 "use client";
 
-import { useRef, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { Baloo_Bhaijaan_2, Tajawal } from "next/font/google";
-import {
-  Bug,
-  Drop,
-  Flame,
-  House,
-  ShieldCheck,
-  Shower,
-  Sparkle,
-  Tree,
-  Truck,
-  Waves,
-  Wrench,
-} from "@phosphor-icons/react";
+import Image from "next/image";
+import { CaretLeft } from "@phosphor-icons/react";
 
 const display = Baloo_Bhaijaan_2({
   subsets: ["arabic", "latin"],
@@ -31,598 +20,212 @@ const body = Tajawal({
   display: "swap",
 });
 
+/* ---------- Edit these ---------- */
+const SECONDS_PER_CARD = 5.5; // lower = faster ticker
+const REVERSE = false; // true = move the other way
+const IMG_BASE = ""; // images are in /public  -> "/central gas extension.webp". If you move them to /public/services use "/services"
+
 const services = [
-  {
-    t: "كشف تسريب المسابح",
-    d: "أجهزة إلكترونية وبدون تكسير",
-    Icon: Waves,
-    slug: "كشف-تسريب-المسابح",
-  },
-  {
-    t: "كشف تسربات المياه",
-    d: "إصلاح فوري مع الضمان",
-    Icon: Drop,
-    slug: "كشف-تسربات-المياه",
-  },
-  {
-    t: "كشف خطوط الحريق",
-    d: "فحص كامل للتمديدات",
-    Icon: Flame,
-    slug: "كشف-خطوط-الحريق",
-  },
-  {
-    t: "تمديد غاز مركزي",
-    d: "أسعار مميزة وتنفيذ متقن",
-    Icon: Wrench,
-    slug: "شركه-تمديد-غاز-مركزي",
-  },
-  {
-    t: "عوازل مائية",
-    d: "حماية كاملة من الرطوبة والأمطار",
-    Icon: ShieldCheck,
-    slug: "شركة-عوازل-مائيه",
-  },
-  {
-    t: "مكافحة الحشرات",
-    d: "مبيدات مصرح بها مع الضمان",
-    Icon: Bug,
-    slug: "شركه-مكافحه-الحشرات",
-  },
-  {
-    t: "غسيل خزانات",
-    d: "تنظيف وتعقيم كامل وآمن",
-    Icon: Sparkle,
-    slug: "غسيل-خزانات-مع-التعقيم",
-  },
-  {
-    t: "تسليك مجاري",
-    d: "بالضغط مع التنظيف الشامل",
-    Icon: Shower,
-    slug: "شركه-تسليك-مجاري",
-  },
-  {
-    t: "نقل أثاث مع التخزين",
-    d: "مستودعات مستقلة لكل عميل",
-    Icon: Truck,
-    slug: "نقل-اثاث-مع-التخزين",
-  },
-  {
-    t: "تنسيق حدائق",
-    d: "جميع المساحات والصيانة",
-    Icon: Tree,
-    slug: "تنسيق-حدائق",
-  },
-  {
-    t: "تركيب جبس",
-    d: "ديكورات جبس بورد حديثة",
-    Icon: House,
-    slug: "تركيب-جبس",
-  },
+  { t: "كشف تسريب المسابح", d: "أجهزة إلكترونية وبدون تكسير", img: "swimming pool leak revealed.webp", slug: "كشف-تسريب-المسابح" },
+  { t: "كشف تسربات المياه", d: "إصلاح فوري مع الضمان", img: "water leak detection.webp", slug: "كشف-تسربات-المياه" },
+  { t: "كشف خطوط الحريق", d: "فحص كامل للتمديدات", img: "detect fire lines.webp", slug: "كشف-خطوط-الحريق" },
+  { t: "تمديد غاز مركزي", d: "أسعار مميزة وتنفيذ متقن", img: "central gas extension.webp", slug: "شركه-تمديد-غاز-مركزي" },
+  { t: "عوازل مائية", d: "حماية كاملة من الرطوبة والأمطار", img: "water insulators.webp", slug: "شركة-عوازل-مائيه" },
+  { t: "مكافحة الحشرات", d: "مبيدات مصرح بها مع الضمان", img: "Insect control.webp", slug: "شركه-مكافحه-الحشرات" },
+  { t: "غسيل خزانات", d: "تنظيف وتعقيم كامل وآمن", img: "Tank washing.webp", slug: "غسيل-خزانات-مع-التعقيم" },
+  { t: "تسليك مجاري", d: "بالضغط مع التنظيف الشامل", img: "drain cleaning.webp", slug: "شركه-تسليك-مجاري" },
+  { t: "نقل أثاث مع التخزين", d: "مستودعات مستقلة لكل عميل", img: "furniture moving with storage.webp", slug: "نقل-اثاث-مع-التخزين" },
+  { t: "تنسيق حدائق", d: "جميع المساحات والصيانة", img: "landscaping.webp", slug: "تنسيق-حدائق" },
+  { t: "تركيب جبس", d: "ديكورات جبس بورد حديثة", img: "gypsum installation.webp", slug: "تركيب-جبس" },
 ];
 
+const imgSrc = (file: string) => encodeURI(`${IMG_BASE}/${file}`);
+
 const SERVICES_STYLES = `
-.albayt-svc3d-wrap {
-  --navy-900: #001d4a;
-  --navy-700: #002b6b;
-  --royal: #0052b4;
-  --sky: #00a8f3;
-  --sky-light: #38c6ff;
-  --ice: #d6ecff;
+.sv{--navy-900:#001d4a;--navy-700:#002b6b;--royal:#0052b4;--sky:#00a8f3;--sky-light:#38c6ff;--ice:#d6ecff;
+  position:relative;direction:rtl;color:#fff;background:var(--navy-900);overflow-x:clip;scroll-margin-top:5rem;
+  font-family:var(--font-body),system-ui,sans-serif}
+.sv *,.sv *::before,.sv *::after{box-sizing:border-box}
 
-  --card-w: 152px;
-  --card-h: 188px;
-  --radius-ring: 310px;
-  --stage-scale: 1;
+.sv-section{position:relative;overflow:hidden;isolation:isolate;
+  padding:clamp(4rem,7vw,6rem) 0 clamp(4rem,7vw,6rem);
+  background:radial-gradient(50% 45% at 50% 62%,rgba(0,168,243,.28),transparent 70%),
+    linear-gradient(180deg,#001233 0%,#001d4a 52%,#002b6b 100%);
+  border-top:1px solid rgba(56,198,255,.16)}
+.sv-floor{position:absolute;inset:auto -20% -14% -20%;height:55%;z-index:-1;pointer-events:none;
+  background:linear-gradient(rgba(0,168,243,.26) 1px,transparent 1px) 0 0/64px 64px,linear-gradient(90deg,rgba(0,168,243,.26) 1px,transparent 1px) 0 0/64px 64px;
+  transform:perspective(900px) rotateX(68deg);transform-origin:50% 100%;
+  mask-image:linear-gradient(to top,#000 12%,transparent 88%);-webkit-mask-image:linear-gradient(to top,#000 12%,transparent 88%)}
 
-  font-family: var(--font-body), system-ui, sans-serif;
-  background: var(--navy-900);
-  color: #ffffff;
-  overflow-x: clip;
-  position: relative;
+.sv-header{position:relative;z-index:20;max-width:680px;margin:0 auto clamp(1.5rem,3vw,2.5rem);padding:0 clamp(1rem,5vw,4rem);text-align:center}
+.sv-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem 1rem;border-radius:999px;font-weight:700;font-size:.9rem;color:var(--ice);
+  border:1px solid rgba(56,198,255,.3);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 18px rgba(0,0,0,.25)}
+.sv-heading{margin:.9rem 0 .5rem;font-family:var(--font-display),sans-serif;font-weight:800;font-size:clamp(2.25rem,4.2vw,3.4rem);line-height:1.15;color:#eff8ff;
+  text-shadow:0 1px 0 #7fcfff,0 2px 0 #38c6ff,0 3px 0 #00a8f3,0 4px 0 #0052b4,0 5px 0 #002b6b,0 14px 20px rgba(0,0,0,.45)}
+.sv-sub{margin:0;color:var(--ice);font-size:1.02rem;line-height:1.8}
+
+/* ---------- news ticker ---------- */
+.sv-ticker{position:relative;z-index:10}
+.sv-ticker::before{content:"";position:absolute;left:0;right:0;top:1.8rem;bottom:2.8rem;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+  border-block:1px solid rgba(120,210,255,.35);box-shadow:0 0 40px rgba(0,168,243,.18),inset 0 0 40px rgba(0,168,243,.08)}
+.sv-lane{position:relative;direction:ltr;overflow:hidden;padding:2.6rem 0 3.6rem;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.sv-track{display:flex;width:max-content;animation:svMove calc(var(--n) * ${SECONDS_PER_CARD}s) linear infinite}
+.sv[data-reverse="true"] .sv-track{animation-direction:reverse}
+.sv-track:hover,.sv-track:focus-within,.sv[data-view="false"] .sv-track{animation-play-state:paused}
+@keyframes svMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.sv-set{display:flex;flex:none;align-items:center;gap:1.7rem;padding-right:1.7rem}
+
+.sv-label{position:absolute;z-index:4;top:50%;right:clamp(.75rem,5vw,5rem);transform:translateY(-62%);display:inline-flex;align-items:center;gap:.7rem;
+  padding:.9rem 1.5rem;border-radius:18px;font:800 1.25rem/1 var(--font-display),sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);
+  background:linear-gradient(180deg,#2f8dff,#0a4cc4);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 1px 0 #083a96,0 2px 0 #083a96,0 3px 0 #083a96,0 4px 0 #062f80,0 5px 0 #062f80,0 6px 0 #052a6b,
+    0 16px 22px rgba(0,0,0,.45),0 0 30px rgba(0,174,255,.45)}
+.sv-label i{width:.8rem;height:.8rem;border-radius:50%;background:#4cf08c;box-shadow:0 0 0 4px rgba(76,240,140,.3);animation:svBlink 1.4s ease-in-out infinite}
+@keyframes svBlink{50%{opacity:.35;box-shadow:0 0 0 8px rgba(76,240,140,0)}}
+
+.sv-card{position:relative;flex:none;direction:rtl;text-align:right;display:flex;flex-direction:column;gap:1rem;
+  width:clamp(260px,23vw,320px);padding:.6rem .6rem 1.15rem;border-radius:26px;text-decoration:none;color:#fff;
+  background:linear-gradient(155deg,#104296 0%,#072863 55%,#041b47 100%);border:1px solid rgba(127,224,255,.42);
+  transform:perspective(900px) rotateX(0) translateY(0) scale(1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 16px rgba(0,0,0,.25),
+    0 1px 0 #083a96,0 2px 0 #083a96,0 3px 0 #062f80,0 4px 0 #062f80,0 5px 0 #041f4d,0 6px 0 #041f4d,0 24px 30px rgba(0,0,0,.45);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease,background .3s ease,border-color .3s ease}
+.sv-card::after{content:"";position:absolute;inset:2px 2px 55% 2px;border-radius:24px 24px 50% 50%;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0));pointer-events:none}
+.sv-card:hover,.sv-card:focus-visible{transform:perspective(900px) rotateX(7deg) translateY(-14px) scale(1.05);
+  background:linear-gradient(155deg,#1659c2 0%,#0a3a8c 55%,#06255f 100%);border-color:rgba(56,198,255,.9);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 1px 0 #083a96,0 2px 0 #083a96,0 3px 0 #062f80,0 4px 0 #062f80,0 5px 0 #041f4d,0 6px 0 #041f4d,
+    0 40px 46px rgba(0,0,0,.5),0 0 44px rgba(0,168,243,.7)}
+.sv-card:focus-visible{outline:3px solid var(--sky-light);outline-offset:5px}
+.sv-img{position:relative;overflow:hidden;border-radius:19px;background:#020e2a;border:1px solid rgba(127,224,255,.35);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 6px 0 #041f4d,0 14px 18px rgba(0,0,0,.4)}
+.sv-img img{display:block;width:100%;height:auto;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.sv-img::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.2),transparent 28%)}
+.sv-card:hover .sv-img img{transform:scale(1.06)}
+.sv-body{display:flex;flex-direction:column;gap:.9rem;padding:.35rem .7rem 0}
+.sv-text{display:flex;flex-direction:column;gap:.3rem}
+.sv-text b{font:800 1.22rem/1.3 var(--font-display),sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,29,74,.75)}
+.sv-text small{font-size:.92rem;color:var(--ice);line-height:1.6}
+.sv-more{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border-radius:13px;
+  font:800 .92rem/1 var(--font-display),var(--font-body),sans-serif;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3);
+  background:linear-gradient(180deg,#2f8dff,#0a4cc4);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 1px 0 #083a96,0 2px 0 #083a96,0 3px 0 #083a96,0 4px 0 #052a6b,0 9px 12px rgba(0,0,0,.4);
+  transition:transform .2s ease}
+.sv-card:hover .sv-more{transform:translateX(-4px)}
+
+.sv-hint{position:relative;z-index:20;margin:.4rem auto 0;max-width:560px;padding:0 1rem;text-align:center;font-size:.92rem;line-height:1.7;color:rgba(214,236,255,.8)}
+
+@media (max-width:700px){
+  .sv-label{font-size:1rem;padding:.6rem 1rem;right:.75rem;top:.2rem;transform:none}
+  .sv-lane{padding-top:3.8rem}
+  .sv-card{width:250px}
 }
-
-.albayt-svc3d-wrap *,
-.albayt-svc3d-wrap *::before,
-.albayt-svc3d-wrap *::after {
-  box-sizing: border-box;
-}
-
-.albayt-svc3d-section {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  padding: clamp(4rem, 7vw, 6rem) clamp(1rem, 5vw, 4rem) clamp(4.5rem, 8vw, 6.5rem);
-  background:
-    radial-gradient(50% 45% at 50% 58%, rgba(0, 168, 243, 0.28), transparent 70%),
-    linear-gradient(180deg, #001233 0%, #001d4a 52%, #002b6b 100%);
-  border-top: 1px solid rgba(56, 198, 255, 0.16);
-}
-
-.albayt-svc3d-floor {
-  position: absolute;
-  inset: auto -20% -14% -20%;
-  height: 55%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(rgba(0, 168, 243, 0.26) 1px, transparent 1px) 0 0 / 64px 64px,
-    linear-gradient(90deg, rgba(0, 168, 243, 0.26) 1px, transparent 1px) 0 0 / 64px 64px;
-  transform: perspective(900px) rotateX(68deg);
-  transform-origin: 50% 100%;
-  mask-image: linear-gradient(to top, #000 12%, transparent 88%);
-  -webkit-mask-image: linear-gradient(to top, #000 12%, transparent 88%);
-}
-
-.albayt-svc3d-header {
-  position: relative;
-  z-index: 20;
-  max-width: 680px;
-  margin-inline: auto;
-  text-align: center;
-  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
-}
-
-.albayt-svc3d-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 1rem;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 0.9rem;
-  color: var(--ice);
-  border: 1px solid rgba(56, 198, 255, 0.3);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 18px rgba(0, 0, 0, 0.25);
-}
-
-.albayt-svc3d-heading {
-  margin: 0.9rem 0 0.5rem;
-  font-family: var(--font-display), sans-serif;
-  font-weight: 800;
-  font-size: clamp(2.25rem, 4.2vw, 3.4rem);
-  line-height: 1.15;
-  color: #eff8ff;
-  text-shadow:
-    0 1px 0 #7fcfff,
-    0 2px 0 #38c6ff,
-    0 3px 0 #00a8f3,
-    0 4px 0 #0052b4,
-    0 5px 0 #002b6b,
-    0 14px 20px rgba(0, 0, 0, 0.45);
-}
-
-.albayt-svc3d-sub {
-  margin: 0;
-  color: var(--ice);
-  font-size: 1.02rem;
-  line-height: 1.8;
-}
-
-/* ---------- المسرح ثلاثي الأبعاد (توسيط هندسي مضمون على كل المقاسات) ---------- */
-.albayt-svc3d-stage-wrap {
-  position: relative;
-  z-index: 10;
-  width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
-  height: 520px;
-  direction: ltr;
-  perspective: 1450px;
-  perspective-origin: 50% 50%;
-  touch-action: pan-y;
-}
-
-.albayt-svc3d-stage-scaler {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 780px;
-  height: 460px;
-  display: grid;
-  place-items: center;
-  transform-style: preserve-3d;
-  transform-origin: center center;
-  transform: translate(-50%, -50%) scale(var(--stage-scale));
-}
-
-.albayt-svc3d-stage {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  transform-style: preserve-3d;
-  transform: rotateX(calc(-11deg + var(--my, 0) * -5deg))
-    rotateY(calc(var(--mx, 0) * 10deg));
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.albayt-svc3d-ring {
-  position: relative;
-  width: var(--card-w);
-  height: var(--card-h);
-  transform-style: preserve-3d;
-  animation: albaytSvcSpin 46s linear infinite;
-}
-
-.albayt-svc3d-stage-wrap:hover .albayt-svc3d-ring {
-  animation-play-state: paused;
-}
-
-@keyframes albaytSvcSpin {
-  from {
-    transform: rotateY(0deg);
-  }
-  to {
-    transform: rotateY(-360deg);
-  }
-}
-
-.albayt-svc3d-card {
-  position: absolute;
-  inset: 0;
-  text-decoration: none;
-  color: #ffffff;
-  border-radius: 22px;
-  transform-style: preserve-3d;
-  transform: rotateY(calc(var(--i) * (360deg / var(--n)))) translateZ(var(--radius-ring));
-}
-
-.albayt-svc3d-card:focus-visible {
-  outline: 3px solid var(--sky-light);
-  outline-offset: 4px;
-}
-
-.albayt-svc3d-card-front,
-.albayt-svc3d-card-back {
-  position: absolute;
-  inset: 0;
-  direction: rtl;
-  text-align: right;
-  border-radius: 22px;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.albayt-svc3d-card-front {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1.05rem 0.95rem;
-  background: linear-gradient(155deg, #104296 0%, #072863 55%, #041b47 100%);
-  border: 1px solid rgba(127, 224, 255, 0.42);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -8px 16px rgba(0, 0, 0, 0.25),
-    0 18px 26px rgba(0, 0, 0, 0.42);
-  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
-}
-
-.albayt-svc3d-card:hover .albayt-svc3d-card-front {
-  background: linear-gradient(155deg, #1659c2 0%, #0a3a8c 55%, #06255f 100%);
-  border-color: rgba(56, 198, 255, 0.9);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 0 32px rgba(0, 168, 243, 0.7),
-    0 18px 26px rgba(0, 0, 0, 0.45);
-}
-
-.albayt-svc3d-card-back {
-  transform: rotateY(180deg);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  background: linear-gradient(155deg, #062254 0%, #021333 100%);
-  border: 1px solid rgba(56, 198, 255, 0.22);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  color: rgba(214, 236, 255, 0.55);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.albayt-svc3d-card-back-emblem {
-  width: 50px;
-  height: 50px;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  color: rgba(56, 198, 255, 0.65);
-  background: rgba(0, 82, 180, 0.25);
-  border: 1px solid rgba(56, 198, 255, 0.22);
-}
-
-.albayt-svc3d-ico {
-  width: 54px;
-  height: 54px;
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  color: #ffffff;
-  background: linear-gradient(180deg, #38c6ff, #0052b4);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.65),
-    0 4px 0 #002b6b,
-    0 10px 14px rgba(0, 0, 0, 0.35);
-}
-
-.albayt-svc3d-card-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.28rem;
-}
-
-.albayt-svc3d-card-front b {
-  font: 800 1.04rem/1.3 var(--font-display), sans-serif;
-  color: #ffffff;
-  text-shadow: 0 2px 0 rgba(0, 29, 74, 0.75);
-}
-
-.albayt-svc3d-card-front small {
-  font-size: 0.78rem;
-  color: var(--ice);
-  line-height: 1.45;
-}
-
-.albayt-svc3d-core {
-  position: absolute;
-  width: 158px;
-  height: 158px;
-  transform-style: preserve-3d;
-  animation: albaytSvcFloatCore 5s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.albayt-svc3d-core svg {
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 22px 18px rgba(0, 0, 0, 0.5))
-    drop-shadow(0 0 28px rgba(0, 168, 243, 0.65));
-}
-
-@keyframes albaytSvcFloatCore {
-  0%,
-  100% {
-    transform: translateY(0px) rotateY(0deg);
-  }
-  50% {
-    transform: translateY(-14px) rotateY(10deg);
-  }
-}
-
-.albayt-svc3d-glow {
-  position: absolute;
-  width: 500px;
-  height: 500px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 168, 243, 0.36), transparent 66%);
-  transform: translateZ(-360px);
-  pointer-events: none;
-}
-
-.albayt-svc3d-shadow-disc {
-  position: absolute;
-  width: 540px;
-  height: 160px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.58), transparent 70%);
-  transform: translateY(175px) rotateX(82deg);
-  pointer-events: none;
-}
-
-.albayt-svc3d-hint {
-  position: relative;
-  z-index: 20;
-  text-align: center;
-  margin: 1.25rem auto 0;
-  max-width: 520px;
-  font-size: 0.9rem;
-  line-height: 1.7;
-  color: rgba(214, 236, 255, 0.8);
-}
-
-/* ---------- الاستجابة لكل المقاسات بدون أي ترحيل أو قص ---------- */
-@media (max-width: 1024px) {
-  .albayt-svc3d-wrap {
-    --stage-scale: 0.82;
-  }
-
-  .albayt-svc3d-stage-wrap {
-    height: 440px;
-  }
-}
-
-@media (max-width: 768px) {
-  .albayt-svc3d-wrap {
-    --stage-scale: 0.64;
-  }
-
-  .albayt-svc3d-stage-wrap {
-    height: 360px;
-  }
-}
-
-@media (max-width: 540px) {
-  .albayt-svc3d-wrap {
-    --stage-scale: 0.46;
-  }
-
-  .albayt-svc3d-stage-wrap {
-    height: 290px;
-  }
-
-  .albayt-svc3d-hint {
-    margin-top: 1.5rem;
-    font-size: 0.85rem;
-  }
-}
-
-@media (max-width: 400px) {
-  .albayt-svc3d-wrap {
-    --stage-scale: 0.41;
-  }
-
-  .albayt-svc3d-stage-wrap {
-    height: 265px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .albayt-svc3d-ring,
-  .albayt-svc3d-core {
-    animation: none;
-  }
-
-  .albayt-svc3d-stage {
-    transition: none;
-  }
+@media (prefers-reduced-motion:reduce){
+  .sv-track{animation:none}
+  .sv-lane{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+  .sv-set[aria-hidden="true"]{display:none}
+  .sv-card,.sv-label i{transition:none;animation:none}
 }
 `;
 
+function ServiceCard({
+  s,
+  hidden,
+}: {
+  s: (typeof services)[number];
+  hidden: boolean;
+}) {
+  return (
+    <Link
+      href={`/our-services/${encodeURI(s.slug)}`}
+      title={`${s.t} - ${s.d}`}
+      className="sv-card"
+      tabIndex={hidden ? -1 : 0}
+    >
+      <span className="sv-img">
+        <Image
+          src={imgSrc(s.img)}
+          alt={`${s.t} في الرياض - لغة البيت`}
+          title={`${s.t} - ${s.d}`}
+          width={0}
+          height={0}
+          sizes="(max-width: 700px) 250px, 320px"
+        />
+      </span>
+      <span className="sv-body">
+        <span className="sv-text">
+          <b>{s.t}</b>
+          <small>{s.d}</small>
+        </span>
+        <span className="sv-more" aria-hidden="true">
+          عرض التفاصيل
+          <CaretLeft size={14} weight="bold" />
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 export default function ServicesSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(true);
 
-  const onMove = (e: PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== "mouse") return;
+  // pause the ticker while the section is off-screen
+  useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
-    const r = el.getBoundingClientRect();
-    const mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-    const my = ((e.clientY - r.top) / r.height - 0.5) * 2;
-    el.style.setProperty("--mx", mx.toFixed(3));
-    el.style.setProperty("--my", my.toFixed(3));
-  };
-
-  const onLeave = () => {
-    sectionRef.current?.style.setProperty("--mx", "0");
-    sectionRef.current?.style.setProperty("--my", "0");
-  };
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <div
       id="services"
-      className={`albayt-svc3d-wrap ${display.variable} ${body.variable}`}
+      className={`sv ${display.variable} ${body.variable}`}
+      data-view={inView}
+      data-reverse={REVERSE}
       dir="rtl"
       lang="ar"
     >
       <style dangerouslySetInnerHTML={{ __html: SERVICES_STYLES }} />
 
-      <section
-        ref={sectionRef}
-        className="albayt-svc3d-section"
-        aria-labelledby="services-3d-heading"
-        onPointerMove={onMove}
-        onPointerLeave={onLeave}
-      >
-        <div className="albayt-svc3d-floor" aria-hidden="true" />
+      <section ref={sectionRef} className="sv-section" aria-labelledby="services-3d-heading">
+        <div className="sv-floor" aria-hidden="true" />
 
-        <div className="albayt-svc3d-header">
-          <span className="albayt-svc3d-badge">
-            11 خدمة منزلية متخصصة بالرياض
-          </span>
-          <h2 id="services-3d-heading" className="albayt-svc3d-heading">
-            خدمات لغة البيت
-          </h2>
-          <p className="albayt-svc3d-sub">
+        <div className="sv-header">
+          <span className="sv-badge">11 خدمة منزلية متخصصة بالرياض</span>
+          <h2 id="services-3d-heading" className="sv-heading">خدمات لغة البيت</h2>
+          <p className="sv-sub">
             تصفح جميع خدماتنا المنزلية والهندسية، واضغط على أي خدمة للانتقال إلى
             تفاصيلها الكاملة وطلب المعاينة الفورية.
           </p>
         </div>
 
-        <div
-          className="albayt-svc3d-stage-wrap"
-          aria-label="حلقة خدمات لغة البيت"
-        >
-          <div className="albayt-svc3d-stage-scaler">
-            <div className="albayt-svc3d-stage">
-              <div className="albayt-svc3d-glow" aria-hidden="true" />
-              <div className="albayt-svc3d-shadow-disc" aria-hidden="true" />
-
-              {/* البيت المركزي العائم */}
-              <div className="albayt-svc3d-core" aria-hidden="true">
-                <svg viewBox="0 0 120 120">
-                  <defs>
-                    <linearGradient id="svc-hg1" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stopColor="#38c6ff" />
-                      <stop offset="1" stopColor="#003f8c" />
-                    </linearGradient>
-                    <linearGradient id="svc-hg2" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stopColor="#7fe0ff" />
-                      <stop offset="1" stopColor="#0052b4" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M60 10 8 56h14v8L60 32l38 32v-8h14z"
-                    fill="url(#svc-hg1)"
-                  />
-                  <path d="M60 24 30 50v44h60V50z" fill="#eff8ff" />
-                  <path
-                    d="M60 52c10 12 16 20 16 29a16 16 0 0 1-32 0c0-9 6-17 16-29z"
-                    fill="url(#svc-hg2)"
-                  />
-                  <rect
-                    x="46"
-                    y="37"
-                    width="12"
-                    height="10"
-                    rx="2"
-                    fill="#002b6b"
-                  />
-                  <rect
-                    x="62"
-                    y="37"
-                    width="12"
-                    height="10"
-                    rx="2"
-                    fill="#002b6b"
-                  />
-                </svg>
+        <div className="sv-ticker">
+          <div className="sv-label">
+            <i aria-hidden="true" />
+            خدماتنا
+          </div>
+          <div className="sv-lane">
+            <div className="sv-track" style={{ "--n": services.length } as CSSProperties}>
+              <div className="sv-set">
+                {services.map((s) => (
+                  <ServiceCard key={s.slug} s={s} hidden={false} />
+                ))}
               </div>
-
-              {/* حلقة الـ 11 خدمة ثلاثية الأبعاد */}
-              <div
-                className="albayt-svc3d-ring"
-                style={{ "--n": services.length } as CSSProperties}
-              >
-                {services.map((s, i) => {
-                  const ServiceIcon = s.Icon;
-                  return (
-                    <Link
-                      key={s.slug}
-                      href={`/our-services/${encodeURI(s.slug)}`}
-                      title={`${s.t} - ${s.d}`}
-                      className="albayt-svc3d-card"
-                      style={{ "--i": i } as CSSProperties}
-                    >
-                      <div className="albayt-svc3d-card-front">
-                        <span className="albayt-svc3d-ico" aria-hidden="true">
-                          <ServiceIcon size={30} weight="duotone" />
-                        </span>
-                        <div className="albayt-svc3d-card-text">
-                          <b>{s.t}</b>
-                          <small>{s.d}</small>
-                        </div>
-                      </div>
-
-                      <div className="albayt-svc3d-card-back" aria-hidden="true">
-                        <div className="albayt-svc3d-card-back-emblem">
-                          <House size={28} weight="duotone" />
-                        </div>
-                        <span>لغة البيت</span>
-                      </div>
-                    </Link>
-                  );
-                })}
+              <div className="sv-set" aria-hidden="true">
+                {services.map((s) => (
+                  <ServiceCard key={`${s.slug}-copy`} s={s} hidden />
+                ))}
               </div>
             </div>
           </div>
         </div>
 
-        <p className="albayt-svc3d-hint">
-          اضغط على أي خدمة لعرض التفاصيل · مرّر الماوس لإيقاف الدوران
-        </p>
+        <p className="sv-hint">مرّر الماوس على أي خدمة لإيقاف الحركة · واضغط عليها لعرض التفاصيل</p>
       </section>
     </div>
   );

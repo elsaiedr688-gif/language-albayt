@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    unoptimized: true,
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -11,6 +13,40 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async redirects() {
+    return [
+      {
+        source: "/من-نحن",
+        destination: "/about-us",
+        permanent: true,
+      },
+      {
+        source: "/عن-الشركة",
+        destination: "/about-us",
+        permanent: true,
+      },
+      {
+        source: "/فروعنا",
+        destination: "/branches",
+        permanent: true,
+      },
+      {
+        source: "/فروعنا/شركه-عوازل-بجازان",
+        destination: "/branches/شركه-عوازل-بجازان",
+        permanent: true,
+      },
+      {
+        source: "/فروعنا/شركه-تسليك-بجازان",
+        destination: "/branches/شركه-تسليك-بجازان",
+        permanent: true,
+      },
+      {
+        source: "/فروعنا/:slug",
+        destination: "/branches/:slug",
+        permanent: true,
+      },
+    ];
   },
 };
 

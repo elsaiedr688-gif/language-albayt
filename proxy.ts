@@ -1,0 +1,39 @@
+import { NextResponse, type NextRequest } from "next/server";
+
+const STATIC_REDIRECTS: Record<string, string> = {
+  "/من-نحن": "/about-us",
+  "/عن-الشركة": "/about-us",
+  "/اتصل-بنا": "/contact-us",
+  "/فروعنا": "/branches",
+};
+
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const decodedPath = decodeURIComponent(pathname).replace(/\/+$/, "") || "/";
+
+  if (STATIC_REDIRECTS[decodedPath]) {
+    const url = request.nextUrl.clone();
+    url.pathname = STATIC_REDIRECTS[decodedPath];
+    return NextResponse.redirect(url, 301);
+  }
+
+  if (decodedPath.startsWith("/فروعنا/")) {
+    const slug = decodedPath.slice("/فروعنا/".length);
+    const url = request.nextUrl.clone();
+    url.pathname = `/branches/${slug}`;
+    return NextResponse.redirect(url, 301);
+  }
+
+  if (decodedPath.startsWith("/الفريق/")) {
+    const slug = decodedPath.slice("/الفريق/".length);
+    const url = request.nextUrl.clone();
+    url.pathname = `/team/${slug}`;
+    return NextResponse.redirect(url, 301);
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+};

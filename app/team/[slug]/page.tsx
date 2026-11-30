@@ -1,0 +1,324 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  ArrowLeft,
+  CaretLeft,
+  CheckCircle,
+  MapPin,
+  PhoneCall,
+  ShieldCheck,
+  WhatsappLogo,
+} from "@phosphor-icons/react/dist/ssr";
+import {
+  SERVICE_PHONE_DISPLAY,
+  SERVICE_PHONE_E164,
+  SITE_URL,
+  buildServiceWhatsAppUrl,
+} from "@/data/services";
+import {
+  getAllTeamSlugs,
+  getRelatedTeamMembers,
+  getTeamMemberBySlug,
+} from "@/data/team";
+import type { TeamMemberData } from "@/data/team/types";
+
+type PageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export function generateStaticParams() {
+  return getAllTeamSlugs().map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const member = getTeamMemberBySlug(slug);
+
+  if (!member) {
+    return {
+      title: "الصفحة غير موجودة | لغة البيت",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const fullUrl = `${SITE_URL}/team/${encodeURI(member.slug)}`;
+  const imageUrl = encodeURI(member.image);
+
+  return {
+    title: member.seo.title,
+    description: member.seo.description,
+    keywords: member.seo.keywords,
+    alternates: {
+      canonical: fullUrl,
+    },
+    openGraph: {
+      title: member.seo.title,
+      description: member.seo.description,
+      url: fullUrl,
+      siteName: "لغة البيت",
+      locale: "ar_SA",
+      type: "website",
+      images: [{ url: imageUrl, alt: member.imageAlt }],
+    },
+  };
+}
+
+function buildTeamJsonLd(member: TeamMemberData) {
+  const pageUrl = `${SITE_URL}/team/${encodeURI(member.slug)}`;
+  const imageUrl = `${SITE_URL}${encodeURI(member.image)}`;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": `${pageUrl}#service`,
+        name: member.title,
+        description: member.seo.description,
+        image: imageUrl,
+        url: pageUrl,
+        areaServed: { "@type": "Place", name: member.zone },
+        provider: {
+          "@type": "Organization",
+          name: "لغة البيت",
+          url: SITE_URL,
+          telephone: SERVICE_PHONE_E164,
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: member.shortTitle, item: pageUrl },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#faq`,
+        mainEntity: member.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      },
+    ],
+  };
+}
+
+async function TeamMemberContent({ params }: PageProps) {
+  const { slug } = await params;
+  const member = getTeamMemberBySlug(slug);
+
+  if (!member) {
+    notFound();
+  }
+
+  const related = getRelatedTeamMembers(member);
+  const whatsappUrl = buildServiceWhatsAppUrl(member.whatsappMessage);
+  const jsonLd = buildTeamJsonLd(member);
+
+  return (
+    <main
+      id="main-content"
+      dir="rtl"
+      lang="ar"
+      className="min-h-screen bg-[#001233] text-white pt-28 pb-20 px-4 sm:px-8"
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      <div className="max-w-6xl mx-auto space-y-12">
+        <nav
+          aria-label="مسار التنقل"
+          className="inline-flex items-center flex-wrap gap-2 text-sm font-bold text-[#d6ecff] bg-[#001d4a]/80 border border-[#38c6ff]/30 px-4 py-2 rounded-xl"
+        >
+          <Link href="/" className="hover:text-[#38c6ff]">
+            الرئيسية
+          </Link>
+          <CaretLeft size={14} weight="bold" aria-hidden="true" />
+          <span aria-current="page">{member.shortTitle}</span>
+        </nav>
+
+        <header className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#001d4a]/80 border border-[#38c6ff]/30 rounded-3xl p-6 sm:p-10">
+          <div className="lg:col-span-7 space-y-5">
+            <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#7fe0ff] bg-[#001233]/80 border border-[#38c6ff]/35 px-4 py-1.5 rounded-full">
+              <MapPin size={16} weight="duotone" aria-hidden="true" />
+              <span>{member.badge}</span>
+            </span>
+
+            <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight text-white">
+              {member.title}
+            </h1>
+
+            <p className="text-[#d6ecff] text-base sm:text-lg leading-relaxed">
+              {member.heroLead}
+            </p>
+
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              {member.highlights.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-2.5 text-sm font-bold text-[#eff8ff] bg-[#001233]/65 border border-[#38c6ff]/20 rounded-2xl p-3"
+                >
+                  <CheckCircle
+                    size={18}
+                    weight="duotone"
+                    className="text-[#38c6ff] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex flex-wrap gap-3 pt-2">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-extrabold text-white bg-[#1fb457] hover:brightness-110 transition"
+              >
+                <WhatsappLogo size={21} weight="fill" aria-hidden="true" />
+                <span>تواصل عبر واتساب</span>
+              </a>
+
+              <a
+                href={`tel:${SERVICE_PHONE_E164}`}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-extrabold text-white bg-[#0052b4] hover:brightness-110 transition"
+              >
+                <PhoneCall size={20} weight="duotone" aria-hidden="true" />
+                <span dir="ltr">{SERVICE_PHONE_DISPLAY}</span>
+              </a>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="rounded-3xl overflow-hidden border border-[#38c6ff]/35 bg-[#001233] p-6 flex flex-col items-center justify-center gap-4">
+              <img
+                src={encodeURI(member.image)}
+                alt={member.imageAlt}
+                className="w-44 h-44 object-contain block"
+              />
+              <div className="w-full pt-3 border-t border-[#38c6ff]/20 flex items-center justify-between text-sm font-bold text-[#7fe0ff]">
+                <span>{member.shortTitle}</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck size={18} weight="duotone" aria-hidden="true" />
+                  <span>لغة البيت</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section className="space-y-6">
+          {member.sections.map((section) => (
+            <article
+              key={section.heading}
+              className="bg-[#001d4a]/75 border border-[#38c6ff]/25 rounded-3xl p-6 sm:p-8 space-y-4"
+            >
+              <h2 className="text-2xl font-extrabold text-[#7fe0ff]">
+                {section.heading}
+              </h2>
+              {section.paragraphs.map((p) => (
+                <p key={p} className="text-[#e6f4ff] leading-relaxed">
+                  {p}
+                </p>
+              ))}
+              {section.bullets && section.bullets.length > 0 && (
+                <ul className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                  {section.bullets.map((bullet) => (
+                    <li
+                      key={bullet}
+                      className="flex items-start gap-2.5 text-sm text-[#eff8ff] bg-[#001233]/65 border border-[#38c6ff]/20 rounded-2xl p-3.5"
+                    >
+                      <CheckCircle
+                        size={18}
+                        weight="duotone"
+                        className="text-[#38c6ff] shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          ))}
+        </section>
+
+        <section className="bg-[#001d4a]/75 border border-[#38c6ff]/25 rounded-3xl p-6 sm:p-8 space-y-4">
+          <h2 className="text-2xl font-extrabold text-[#7fe0ff]">
+            الأسئلة الشائعة
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {member.faqs.map((faq) => (
+              <div
+                key={faq.question}
+                className="bg-[#001233]/75 border border-[#38c6ff]/20 rounded-2xl p-4 space-y-2"
+              >
+                <h3 className="font-extrabold text-white">{faq.question}</h3>
+                <p className="text-sm text-[#d6ecff] leading-relaxed">
+                  {faq.answer}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {related.length > 0 && (
+          <section className="space-y-4">
+            <h2 className="text-2xl font-extrabold text-[#7fe0ff]">
+              فرق ومندوبو مناطق أخرى في الرياض
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {related.map((item) => (
+                <Link
+                  key={item.slug}
+                  href={`/team/${encodeURI(item.slug)}`}
+                  className="bg-[#001d4a]/80 border border-[#38c6ff]/25 hover:border-[#38c6ff] rounded-2xl p-5 flex flex-col justify-between gap-3 transition"
+                >
+                  <div>
+                    <h3 className="font-extrabold text-lg text-white">
+                      {item.shortTitle}
+                    </h3>
+                    <p className="text-sm text-[#d6ecff] mt-1 line-clamp-3">
+                      {item.heroLead}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#7fe0ff]">
+                    <span>استعرض الصفحة</span>
+                    <ArrowLeft size={15} weight="bold" aria-hidden="true" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
+
+export default function TeamMemberPage({ params }: PageProps) {
+  return (
+    <Suspense
+      fallback={
+        <main
+          id="main-content"
+          dir="rtl"
+          lang="ar"
+          className="min-h-screen bg-[#001233] text-white"
+        />
+      }
+    >
+      <TeamMemberContent params={params} />
+    </Suspense>
+  );
+}

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import FloatingPhoneButton from "@/components/FloatingPhoneButton";
 import "./globals.css";
 
 const SITE_URL = "https://language-albayt.com";
@@ -88,6 +89,7 @@ export default function RootLayout({
           {children}
         </div>
         <Footer />
+        <FloatingPhoneButton />
       </body>
     </html>
   );

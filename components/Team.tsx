@@ -35,7 +35,7 @@ const body = Tajawal({
 });
 
 /* ---------- Edit these ---------- */
-const TEAM_BASE = "/الفريق"; // pages live at /الفريق/<slug>
+const TEAM_BASE = "/team"; // pages live at /team/<slug> (and /الفريق/<slug> redirects via proxy)
 const PHONE_E164 = "+966551184634";
 const WA_NUMBER = "966551184634";
 const SOCIALS_URLS = {
@@ -54,7 +54,7 @@ type Member = {
   role: string;
   area: string;
   slug: string;
-  img: string; // اتركه فارغاً لعرض الأيقونة ثلاثية الأبعاد، أو ضع مسار صورة مثل "/team/east.webp"
+  img: string;
   desc: string;
   Icon: typeof Drop;
   accentTop: string;
@@ -69,8 +69,8 @@ const TEAM: Member[] = [
     role: "فني",
     area: "شرق الرياض",
     slug: "مندوب-شرق-الرياض",
-    img: "",
-    desc: "فني متخصص في الكشف عن تسرب المياه بأحدث الأجهزة الحديثة",
+    img: "/representative - eastriyadh.png",
+    desc: "فني متخصص في الكشف عن تسرب المياه بأحدث الأجهزة وتقديم تقارير شركة المياه الوطنية",
     Icon: Drop,
     accentTop: "#38c6ff",
     accentBot: "#0052b4",
@@ -82,8 +82,8 @@ const TEAM: Member[] = [
     role: "فني",
     area: "شمال الرياض",
     slug: "مندوب-شمال-الرياض",
-    img: "",
-    desc: "فني في شمال الرياض عنده معرفة تامة بالحي",
+    img: "/north riyadh representative.webp",
+    desc: "فني في شمال الرياض للكشف الإلكتروني بدون تكسير وتغطية الخدمات المنزلية المتكاملة",
     Icon: Compass,
     accentTop: "#5cd6ff",
     accentBot: "#003f8c",
@@ -95,8 +95,8 @@ const TEAM: Member[] = [
     role: "فني",
     area: "غرب الرياض",
     slug: "مندوب-غرب-الرياض",
-    img: "",
-    desc: "فني في غرب الرياض عنده معرفة تامة بالحي",
+    img: "/representative west of riyadh.png",
+    desc: "أفضل فني في غرب الرياض للكشف بالموجات فوق الصوتية وحماية الأساسات والأرضيات",
     Icon: Wrench,
     accentTop: "#2f8dff",
     accentBot: "#002b6b",
@@ -108,8 +108,8 @@ const TEAM: Member[] = [
     role: "فني",
     area: "جنوب الرياض",
     slug: "مندوب-جنوب-الرياض",
-    img: "",
-    desc: "فني في جنوب الرياض عنده معرفة تامة بالحي",
+    img: "/Representative south of Riyadh.png",
+    desc: "فني متخصص في إصلاح وكشف تسربات المياه والغاز وتقديم تقارير الصيانة بجنوب الرياض",
     Icon: ShieldCheck,
     accentTop: "#7fe0ff",
     accentBot: "#0a4cc4",
@@ -119,10 +119,10 @@ const TEAM: Member[] = [
     id: "outside",
     name: "مندوب خارج الرياض",
     role: "فني",
-    area: "خارج الرياض",
+    area: "الدمام والمنطقة الشرقية والقصيم والخرج",
     slug: "مندوب-خارج-الرياض",
-    img: "",
-    desc: "فني يغطي المناطق خارج الرياض بخبرة عالية وجودة مضمونة",
+    img: "/Representative outside Riyadh.png",
+    desc: "فني يغطي الدمام والمنطقة الشرقية والقصيم والخرج بأحدث الأجهزة مع الصيانة والضمان",
     Icon: Truck,
     accentTop: "#00a8f3",
     accentBot: "#00337a",
@@ -229,8 +229,8 @@ const css = `
   background:radial-gradient(70% 60% at 50% 42%,rgba(120,220,255,.6),rgba(0,120,230,.28) 55%,rgba(255,255,255,.05));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -30px 40px rgba(4,26,69,.35)}
 .tm-fig{position:absolute;inset:0;display:grid;place-items:center;transform:translateZ(70px);transform-style:preserve-3d;padding-top:18px}
-.tm-fig[data-has-img="true"]{place-items:end center;padding-top:0;padding-bottom:6px}
-.tm-img{height:94%;width:auto;max-width:92%;object-fit:contain;filter:drop-shadow(0 26px 22px rgba(0,0,0,.45));
+.tm-fig[data-has-img="true"]{place-items:end center;padding-top:14px;padding-bottom:10px}
+.tm-img{height:92%;width:auto;max-width:90%;object-fit:contain;border-radius:18px;filter:drop-shadow(0 26px 22px rgba(0,0,0,.45));
   animation:tmIn .6s cubic-bezier(.22,1,.36,1)}
 
 /* oversized 3D icon badge in featured card */
@@ -336,7 +336,6 @@ export default function Team() {
   const ActiveIcon = m.Icon;
   const showFeaturedImage = Boolean(m.img) && !failed[m.id];
 
-  // auto-advance (stops while the person interacts, and for reduced motion)
   useEffect(() => {
     if (paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -368,7 +367,6 @@ export default function Team() {
   };
 
   const onRowClick = (e: MouseEvent<HTMLAnchorElement>, i: number) => {
-    // on touch screens the first tap previews the person, the second tap opens the page
     if (lastPointer.current === "touch" && active !== i) {
       e.preventDefault();
       setActive(i);
@@ -424,7 +422,7 @@ export default function Team() {
                 {showFeaturedImage ? (
                   <Image
                     className="tm-img"
-                    src={m.img}
+                    src={encodeURI(m.img)}
                     alt={imgAlt(m)}
                     title={`${m.name} - ${m.role}`}
                     width={640}
@@ -513,7 +511,7 @@ export default function Team() {
                   <span className="tm-av" style={rowAccentStyle}>
                     {showRowImage ? (
                       <Image
-                        src={t.img}
+                        src={encodeURI(t.img)}
                         alt={imgAlt(t)}
                         title={`${t.name} - ${t.role}`}
                         width={160}
