@@ -1,11 +1,26 @@
 "use client";
 
-import { useEffect, useRef, type PointerEvent } from "react";
-import { ArrowDown, WhatsappLogo } from "@phosphor-icons/react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { ArrowDown, ArrowLeft, WhatsappLogo, X } from "@phosphor-icons/react";
 
-const WHATSAPP_URL =
-  "https://wa.me/966551184634?text=" +
-  encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت");
+const WHATSAPP_ACCOUNTS = [
+  {
+    id: "hero-wa-1",
+    title: "خدمة العملاء — الخط الأول",
+    subtitle: "رد فوري واستفسارات الحجز",
+    href:
+      "https://wa.me/966504461815?text=" +
+      encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت"),
+  },
+  {
+    id: "hero-wa-2",
+    title: "خدمة العملاء — الخط الثاني",
+    subtitle: "الدعم الفني ومتابعة الطلبات",
+    href:
+      "https://wa.me/966536764310?text=" +
+      encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت"),
+  },
+];
 
 const HERO_STYLES = `
 .albayt-hero-wrap {
@@ -74,7 +89,7 @@ const HERO_STYLES = `
 
 .albayt-hero-copy-perspective {
   position: relative;
-  z-index: 20;
+  z-index: 30;
   perspective: 1200px;
 }
 
@@ -154,6 +169,156 @@ const HERO_STYLES = `
   transform: translateZ(40px);
 }
 
+.albayt-hero-wa-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.albayt-hero-wa-menu {
+  position: absolute;
+  top: calc(100% + 0.85rem);
+  right: 0;
+  width: 285px;
+  padding: 0.85rem;
+  border-radius: 22px;
+  z-index: 60;
+  text-align: right;
+  background: linear-gradient(165deg, #002b6b 0%, #001d4a 60%, #001233 100%);
+  border: 1px solid rgba(56, 198, 255, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 6px 0 #001233,
+    0 22px 40px rgba(0, 0, 0, 0.68),
+    0 0 32px rgba(0, 168, 243, 0.25);
+  transform-origin: top right;
+  transition:
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.24s;
+}
+
+.albayt-hero-wa-menu[data-open="false"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: perspective(700px) rotateX(14deg) translateY(-8px) scale(0.95);
+}
+
+.albayt-hero-wa-menu[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: perspective(700px) rotateX(0deg) translateY(0) scale(1);
+}
+
+.albayt-hero-wa-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.1rem 0.25rem 0.6rem;
+  margin-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(56, 198, 255, 0.22);
+}
+
+.albayt-hero-wa-head span {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #7fe0ff;
+}
+
+.albayt-hero-wa-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 198, 255, 0.3);
+  background: rgba(0, 18, 51, 0.7);
+  color: #d6ecff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.albayt-hero-wa-close:hover {
+  background: #0052b4;
+  color: #ffffff;
+}
+
+.albayt-hero-wa-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.albayt-hero-wa-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.72rem 0.85rem;
+  border-radius: 16px;
+  text-decoration: none;
+  color: #ffffff;
+  border: 1px solid rgba(114, 245, 165, 0.45);
+  background: linear-gradient(180deg, #163d66 0%, #0b2749 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 4px 0 #05162d,
+    0 10px 18px rgba(0, 0, 0, 0.38);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, filter 0.2s;
+}
+
+.albayt-hero-wa-item:hover {
+  transform: translateY(-2px);
+  border-color: #4cf08c;
+  filter: brightness(1.08);
+}
+
+.albayt-hero-wa-item:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 2px 0 #05162d;
+}
+
+.albayt-hero-wa-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.albayt-hero-wa-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #ffffff;
+  background: linear-gradient(180deg, #4cf08c 0%, #1fb457 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 3px 0 #0b5d33;
+}
+
+.albayt-hero-wa-txt {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.albayt-hero-wa-txt strong {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.albayt-hero-wa-txt small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #bfe6ff;
+}
+
 .albayt-hero-btn {
   --face-top: #4cf08c;
   --face-bot: #1fb457;
@@ -165,6 +330,7 @@ const HERO_STYLES = `
   justify-content: center;
   gap: 0.65rem;
   padding: 0.95rem 1.75rem;
+  border: none;
   border-radius: 18px;
   text-decoration: none;
   cursor: pointer;
@@ -342,6 +508,19 @@ const HERO_STYLES = `
     justify-content: center;
   }
 
+  .albayt-hero-wa-menu {
+    right: 50%;
+    transform-origin: top center;
+  }
+
+  .albayt-hero-wa-menu[data-open="false"] {
+    transform: translateX(50%) perspective(700px) rotateX(14deg) translateY(-8px) scale(0.95);
+  }
+
+  .albayt-hero-wa-menu[data-open="true"] {
+    transform: translateX(50%) perspective(700px) rotateX(0deg) translateY(0) scale(1);
+  }
+
   .albayt-hero-frame {
     max-width: 760px;
     margin-inline: auto;
@@ -386,6 +565,8 @@ const HERO_STYLES = `
 export default function HeroSection() {
   const heroRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const waMenuRef = useRef<HTMLDivElement>(null);
+  const [waOpen, setWaOpen] = useState(false);
 
   useEffect(() => {
     const vid = videoRef.current;
@@ -409,6 +590,23 @@ export default function HeroSection() {
       vid.removeEventListener("canplay", tryPlay);
       window.removeEventListener("pointerdown", tryPlay);
       window.removeEventListener("scroll", tryPlay);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (waMenuRef.current && !waMenuRef.current.contains(e.target as Node)) {
+        setWaOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setWaOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
     };
   }, []);
 
@@ -445,7 +643,7 @@ export default function HeroSection() {
           <div className="albayt-hero-copy-perspective">
             <div className="albayt-hero-copy">
               <span className="albayt-hero-tag">
-                <i aria-hidden="true" /> متاحون الآن في الرياض · 055 118 4634
+                <i aria-hidden="true" /> متاحون الآن في الرياض · خدمة فورية 24 ساعة
               </span>
 
               <h1 id="albayt-hero-title" className="albayt-hero-title">
@@ -459,16 +657,72 @@ export default function HeroSection() {
               </p>
 
               <div className="albayt-hero-actions">
-                <a
-                  className="albayt-hero-btn albayt-hero-pulse"
-                  href={WHATSAPP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="تواصل واتساب الآن - لغة البيت"
-                >
-                  <WhatsappLogo size={24} weight="fill" aria-hidden="true" />
-                  <span>تواصل واتساب الآن</span>
-                </a>
+                <div ref={waMenuRef} className="albayt-hero-wa-wrap">
+                  <button
+                    type="button"
+                    onClick={() => setWaOpen((prev) => !prev)}
+                    aria-expanded={waOpen}
+                    aria-controls="hero-whatsapp-menu"
+                    title="تواصل واتساب الآن - لغة البيت"
+                    className="albayt-hero-btn albayt-hero-pulse"
+                  >
+                    <WhatsappLogo size={24} weight="fill" aria-hidden="true" />
+                    <span>تواصل واتساب الآن</span>
+                  </button>
+
+                  <div
+                    id="hero-whatsapp-menu"
+                    role="dialog"
+                    aria-label="اختر خط الواتساب للتواصل"
+                    data-open={waOpen ? "true" : "false"}
+                    className="albayt-hero-wa-menu"
+                  >
+                    <div className="albayt-hero-wa-head">
+                      <span>اختر خط التواصل عبر واتساب</span>
+                      <button
+                        type="button"
+                        onClick={() => setWaOpen(false)}
+                        aria-label="إغلاق القائمة"
+                        className="albayt-hero-wa-close"
+                      >
+                        <X size={15} weight="bold" />
+                      </button>
+                    </div>
+
+                    <div className="albayt-hero-wa-list">
+                      {WHATSAPP_ACCOUNTS.map((item) => (
+                        <a
+                          key={item.id}
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setWaOpen(false)}
+                          className="albayt-hero-wa-item"
+                        >
+                          <span className="albayt-hero-wa-left">
+                            <span
+                              className="albayt-hero-wa-badge"
+                              aria-hidden="true"
+                            >
+                              <WhatsappLogo size={20} weight="fill" />
+                            </span>
+                            <span className="albayt-hero-wa-txt">
+                              <strong>{item.title}</strong>
+                              <small>{item.subtitle}</small>
+                            </span>
+                          </span>
+                          <ArrowLeft
+                            size={16}
+                            weight="bold"
+                            color="#4cf08c"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
                 <a
                   className="albayt-hero-btn albayt-hero-alt"
                   href="#services"

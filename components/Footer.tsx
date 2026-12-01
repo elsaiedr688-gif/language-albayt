@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Baloo_Bhaijaan_2, Tajawal } from "next/font/google";
 import {
   ArrowUp,
   Bug,
@@ -15,7 +14,6 @@ import {
   Flame,
   House,
   MapPin,
-  PhoneCall,
   PinterestLogo,
   ShieldCheck,
   Shower,
@@ -26,30 +24,30 @@ import {
   Waves,
   WhatsappLogo,
   Wrench,
+  X,
   XLogo,
   YoutubeLogo,
 } from "@phosphor-icons/react";
 
-const display = Baloo_Bhaijaan_2({
-  subsets: ["arabic", "latin"],
-  weight: ["600", "800"],
-  variable: "--font-display",
-  display: "swap",
-});
+const WHATSAPP_ACCOUNTS = [
+  {
+    id: "ft-wa-1",
+    title: "خدمة العملاء — الخط الأول",
+    subtitle: "رد فوري واستفسارات الحجز",
+    href:
+      "https://wa.me/966504461815?text=" +
+      encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت"),
+  },
+  {
+    id: "ft-wa-2",
+    title: "خدمة العملاء — الخط الثاني",
+    subtitle: "الدعم الفني ومتابعة الطلبات",
+    href:
+      "https://wa.me/966536764310?text=" +
+      encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت"),
+  },
+];
 
-const body = Tajawal({
-  subsets: ["arabic", "latin"],
-  weight: ["500", "700"],
-  variable: "--font-body",
-  display: "swap",
-});
-
-/* ---------- نفس البيانات والروابط الموجودة في الهيدر بالضبط ---------- */
-const WHATSAPP_URL =
-  "https://wa.me/966551184634?text=" +
-  encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدماتكم");
-const PHONE_LABEL = "055 118 4634";
-const PHONE_E164 = "+966551184634";
 const SERVICES_BASE = "/our-services";
 const PAGES = {
   home: "/",
@@ -142,7 +140,7 @@ const serviceHref = (slug: string) => `${SERVICES_BASE}/${encodeURI(slug)}`;
 
 const css = `
 .ft{--navy-950:#020e2a;--navy-900:#041a45;--navy-700:#0a2a6b;--royal:#0a4cc4;--sky:#00a8f3;--sky-light:#38c8ff;--ice:#bfe9ff;--wa:#25d366;--wa-dark:#128c4a;--wa-deep:#0b5d33;
-  position:relative;overflow:hidden;isolation:isolate;direction:rtl;color:#ffffff;font-family:var(--font-body),system-ui,sans-serif;
+  position:relative;overflow:hidden;isolation:isolate;direction:rtl;color:#ffffff;font-family:var(--font-arabic),system-ui,sans-serif;
   padding:clamp(4rem,7vw,6rem) clamp(1rem,4vw,2.5rem) clamp(2rem,4vw,3rem);
   background:radial-gradient(50% 42% at 82% 16%,rgba(0,174,255,.26),transparent 70%),radial-gradient(45% 45% at 14% 88%,rgba(10,76,196,.42),transparent 70%),linear-gradient(180deg,#06255f 0%,#041a45 55%,#020e2a 100%);
   border-top:1px solid rgba(56,200,255,.22)}
@@ -157,7 +155,7 @@ const css = `
 .ft-wrap{position:relative;max-width:1280px;margin-inline:auto;display:grid;gap:clamp(1.75rem,3.5vw,2.5rem)}
 
 /* ---------- 3D Floating CTA Banner ---------- */
-.ft-cta-stage{perspective:1500px}
+.ft-cta-stage{position:relative;z-index:30;perspective:1500px}
 .ft-cta{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;
   padding:clamp(1.5rem,3.2vw,2.25rem) clamp(1.4rem,3.6vw,2.6rem);border-radius:30px;transform-style:preserve-3d;will-change:transform;
   transform:rotateY(calc(var(--tx,0)*8deg)) rotateX(calc(var(--ty,0)*-6deg));transition:transform .25s cubic-bezier(.22,1,.36,1);
@@ -167,14 +165,46 @@ const css = `
 .ft-cta-copy{position:relative;max-width:38rem;transform:translateZ(26px)}
 .ft-cta-pill{display:inline-flex;align-items:center;gap:.5rem;padding:.32rem .85rem;border-radius:999px;margin-bottom:.75rem;font-size:.86rem;font-weight:700;color:var(--ice);background:rgba(0,174,255,.2);border:1px solid rgba(127,224,255,.35)}
 .ft-cta-pill i{width:.52rem;height:.52rem;border-radius:50%;background:var(--wa);box-shadow:0 0 0 4px rgba(37,211,102,.25)}
-.ft-cta h2{margin:0 0 .45rem;font-family:var(--font-display),sans-serif;font-weight:800;font-size:clamp(1.6rem,3vw,2.35rem);line-height:1.25;color:#ffffff;text-wrap:balance;text-shadow:0 3px 0 rgba(4,26,69,.75),0 10px 18px rgba(0,0,0,.35)}
+.ft-cta h2{margin:0 0 .45rem;font-family:var(--font-arabic),sans-serif;font-weight:800;font-size:clamp(1.6rem,3vw,2.35rem);line-height:1.25;color:#ffffff;text-wrap:balance;text-shadow:0 3px 0 rgba(4,26,69,.75),0 10px 18px rgba(0,0,0,.35)}
 .ft-cta p{margin:0;color:#d6ecff;font-size:1rem;line-height:1.8;text-wrap:pretty}
 .ft-cta-actions{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.9rem;transform:translateZ(36px)}
+
+/* 3D WhatsApp Popup Menu */
+.ft-wa-box{position:relative;display:inline-block}
+.ft-wa-pop{position:absolute;top:calc(100% + 12px);left:0;width:282px;padding:.85rem;border-radius:22px;z-index:80;text-align:right;
+  background:linear-gradient(165deg,#002b6b 0%,#001d4a 60%,#001233 100%);
+  border:1px solid rgba(56,198,255,.45);transform-origin:top left;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 0 #001233,0 24px 42px rgba(0,0,0,.68),0 0 32px rgba(0,168,243,.25);
+  transition:opacity .24s cubic-bezier(.22,1,.36,1),transform .24s cubic-bezier(.22,1,.36,1),visibility .24s}
+.ft-wa-pop[data-open="false"]{opacity:0;visibility:hidden;pointer-events:none;
+  transform:perspective(700px) rotateX(14deg) translateY(-8px) scale(.95)}
+.ft-wa-pop[data-open="true"]{opacity:1;visibility:visible;pointer-events:auto;
+  transform:perspective(700px) rotateX(0deg) translateY(0) scale(1)}
+.ft-wa-pop-up{top:auto;bottom:calc(100% + 12px);transform-origin:bottom left}
+.ft-wa-pop-up[data-open="false"]{transform:perspective(700px) rotateX(-14deg) translateY(8px) scale(.95)}
+.ft-wa-pop-hd{display:flex;align-items:center;justify-content:space-between;padding:.1rem .25rem .6rem;margin-bottom:.6rem;
+  border-bottom:1px solid rgba(56,198,255,.22)}
+.ft-wa-pop-hd span{font-size:.84rem;font-weight:800;color:#7fe0ff}
+.ft-wa-x{width:26px;height:26px;border-radius:999px;border:1px solid rgba(56,198,255,.3);background:rgba(0,18,51,.7);
+  color:#d6ecff;display:grid;place-items:center;cursor:pointer}
+.ft-wa-x:hover{background:#0052b4;color:#fff}
+.ft-wa-list{display:flex;flex-direction:column;gap:.55rem}
+.ft-wa-opt{display:flex;align-items:center;gap:.65rem;padding:.7rem .8rem;border-radius:16px;text-decoration:none;color:#fff;
+  border:1px solid rgba(114,245,165,.45);background:linear-gradient(180deg,#163d66 0%,#0b2749 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 0 #05162d,0 10px 18px rgba(0,0,0,.38);
+  transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s,filter .2s}
+.ft-wa-opt:hover{transform:translateY(-2px);border-color:#4cf08c;filter:brightness(1.08)}
+.ft-wa-opt:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 0 #05162d}
+.ft-wa-opt-ico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff;
+  background:linear-gradient(180deg,#4cf08c 0%,#1fb457 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 0 #0b5d33}
+.ft-wa-opt-txt{display:flex;flex-direction:column;line-height:1.3}
+.ft-wa-opt-txt strong{font-size:.85rem;font-weight:800;color:#fff}
+.ft-wa-opt-txt small{font-size:.71rem;font-weight:600;color:#bfe6ff}
 
 /* 3D Tactile Buttons */
 .ft-btn{--face-top:#4cf08c;--face-bot:#1fb457;--edge:#128c4a;--deep:#0b5d33;
   position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;padding:.92rem 1.55rem;border-radius:18px;text-decoration:none;cursor:pointer;border:0;color:#ffffff;
-  font:800 1.06rem/1.2 var(--font-display),var(--font-body),sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.25);background:linear-gradient(180deg,var(--face-top),var(--face-bot));
+  font:800 1.06rem/1.2 var(--font-arabic),sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.25);background:linear-gradient(180deg,var(--face-top),var(--face-bot));
   box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 6px rgba(0,0,0,.18),0 1px 0 var(--edge),0 2px 0 var(--edge),0 3px 0 var(--edge),0 4px 0 var(--edge),0 5px 0 var(--deep),0 6px 0 var(--deep),0 16px 22px rgba(0,0,0,.4),0 0 28px rgba(37,211,102,.32);
   transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,filter .2s}
 .ft-btn::after{content:"";position:absolute;inset:2px 2px 52% 2px;border-radius:16px 16px 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0));pointer-events:none}
@@ -184,13 +214,12 @@ const css = `
 @keyframes ftPulse{0%{transform:scale(.96);opacity:.85}100%{transform:scale(1.15);opacity:0}}
 .ft-btn-call{--face-top:#38c8ff;--face-bot:#0a4cc4;--edge:#083a96;--deep:#052a6b;
   box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 6px rgba(0,0,0,.2),0 1px 0 var(--edge),0 2px 0 var(--edge),0 3px 0 var(--edge),0 4px 0 var(--edge),0 5px 0 var(--deep),0 6px 0 var(--deep),0 16px 22px rgba(0,0,0,.4),0 0 26px rgba(0,174,255,.32)}
-.ft-num{direction:ltr;unicode-bidi:isolate;letter-spacing:.02em}
 
 /* ---------- Main 3D Footer Deck ---------- */
 .ft-deck{position:relative;border-radius:32px;padding:clamp(1.6rem,3.5vw,2.75rem);background:linear-gradient(165deg,#123a85 0%,#0a2a6b 52%,#051b45 100%);border:1px solid rgba(255,255,255,.22);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -10px 24px rgba(0,0,0,.26),0 1px 0 #0a4cc4,0 2px 0 #083a96,0 3px 0 #083a96,0 4px 0 #062f80,0 5px 0 #062f80,0 6px 0 #041f4d,0 7px 0 #041f4d,0 32px 54px rgba(0,0,0,.52),0 0 48px rgba(0,174,255,.18)}
 .ft-grid{display:grid;grid-template-columns:minmax(240px,.95fr) minmax(0,1.75fr) minmax(220px,.85fr);gap:clamp(1.75rem,3.2vw,2.75rem);align-items:start}
-.ft-col-title{display:inline-flex;align-items:center;gap:.55rem;margin:0 0 1.15rem;font-family:var(--font-display),sans-serif;font-weight:800;font-size:1.3rem;line-height:1.3;color:#eff8ff;text-shadow:0 2px 0 rgba(4,26,69,.75)}
+.ft-col-title{display:inline-flex;align-items:center;gap:.55rem;margin:0 0 1.15rem;font-family:var(--font-arabic),sans-serif;font-weight:800;font-size:1.3rem;line-height:1.3;color:#eff8ff;text-shadow:0 2px 0 rgba(4,26,69,.75)}
 .ft-col-title::before{content:"";width:10px;height:10px;border-radius:4px;background:linear-gradient(180deg,#7fe0ff,#00a8f3);box-shadow:0 0 12px rgba(0,174,255,.8)}
 
 /* Column 1: Brand Pedestal */
@@ -200,14 +229,14 @@ const css = `
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 0 #052a6b,0 12px 20px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s ease}
 .ft-logo-box:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 5px 0 #052a6b,0 16px 26px rgba(0,0,0,.42),0 0 24px rgba(0,174,255,.38)}
 .ft-logo-img{display:block;height:62px;width:auto;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45)) drop-shadow(0 0 12px rgba(0,174,255,.45))}
-.ft-logo-meta strong{display:block;font-family:var(--font-display),sans-serif;font-weight:800;font-size:1.35rem;line-height:1.2}
+.ft-logo-meta strong{display:block;font-family:var(--font-arabic),sans-serif;font-weight:800;font-size:1.35rem;line-height:1.2}
 .ft-logo-meta small{display:block;color:var(--ice);font-size:.82rem;margin-top:.15rem}
 .ft-brand-desc{margin:0;color:#d6ecff;font-size:.96rem;line-height:1.9;text-wrap:pretty}
 .ft-badges{display:flex;flex-wrap:wrap;gap:.5rem}
 .ft-badge{display:inline-flex;align-items:center;gap:.38rem;padding:.35rem .72rem;border-radius:12px;font-size:.82rem;font-weight:700;color:#eff8ff;background:rgba(0,29,74,.6);border:1px solid rgba(56,200,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 0 #031538}
 .ft-badge svg{color:#38c8ff}
 
-/* Column 2: 11 Services + Consultation Tile (Balanced 12-card 3D grid) */
+/* Column 2: 11 Services + Consultation Tile */
 .ft-services-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.72rem}
 .ft-svc{display:flex;align-items:center;gap:.72rem;padding:.62rem .75rem;border-radius:18px;text-decoration:none;color:#ffffff;
   background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 3px 0 #052a6b;
@@ -217,9 +246,10 @@ const css = `
 .ft-svc:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 0 #052a6b}
 .ft-svc-ico{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#ffffff;background:linear-gradient(180deg,#38c8ff,#0a4cc4);box-shadow:inset 0 2px 0 rgba(255,255,255,.65),0 3px 0 #062f80,0 8px 10px rgba(0,0,0,.32)}
 .ft-svc-txt{min-width:0}
-.ft-svc-txt strong{display:block;font:800 .96rem/1.3 var(--font-display),sans-serif;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft-svc-txt strong{display:block;font:800 .96rem/1.3 var(--font-arabic),sans-serif;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ft-svc-txt small{display:block;margin-top:.1rem;font-size:.78rem;color:var(--ice);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ft-svc-wa{background:linear-gradient(180deg,#4cf08c,#1fb457);border-color:rgba(255,255,255,.45);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 3px 0 #128c4a,0 4px 0 #0b5d33}
+.ft-svc-wa{width:100%;text-align:right;cursor:pointer;font-family:inherit;
+  background:linear-gradient(180deg,#4cf08c,#1fb457);border-color:rgba(255,255,255,.45);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 3px 0 #128c4a,0 4px 0 #0b5d33}
 .ft-svc-wa:hover{background:linear-gradient(180deg,#5cf59a,#25c262);border-color:#ffffff;box-shadow:inset 0 2px 0 rgba(255,255,255,.65),0 5px 0 #0b5d33,0 14px 20px rgba(0,0,0,.4),0 0 24px rgba(37,211,102,.52)}
 .ft-svc-wa .ft-svc-ico{color:#128c4a;background:linear-gradient(180deg,#ffffff,#d6ffe6);box-shadow:inset 0 2px 0 #ffffff,0 3px 0 #0b5d33}
 .ft-svc-wa .ft-svc-txt small{color:#eafff2}
@@ -227,13 +257,13 @@ const css = `
 /* Column 3: Quick Links & Contact Info */
 .ft-side{display:grid;gap:1.45rem}
 .ft-nav-list{list-style:none;margin:0;padding:0;display:grid;gap:.58rem}
-.ft-nav-link{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.72rem .95rem;border-radius:15px;text-decoration:none;color:#dcefff;font:700 .98rem/1.2 var(--font-body),sans-serif;
+.ft-nav-link{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.72rem .95rem;border-radius:15px;text-decoration:none;color:#dcefff;font:700 .98rem/1.2 var(--font-arabic),sans-serif;
   background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #052a6b;
   transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,background .2s ease,color .2s}
 .ft-nav-link:hover{color:#ffffff;transform:translateX(-4px);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(0,174,255,.18));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 0 #052a6b,0 10px 16px rgba(0,0,0,.35)}
 .ft-nav-link[aria-current="page"]{color:#ffffff;background:linear-gradient(180deg,#38a0ff,#0a4cc4);border-color:rgba(255,255,255,.45);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 3px 0 #062f80,0 0 18px rgba(0,174,255,.4)}
 .ft-contact-card{display:grid;gap:.72rem;padding:1rem;border-radius:20px;background:rgba(2,14,42,.52);border:1px solid rgba(56,200,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 0 #031436}
-.ft-contact-item{display:flex;align-items:center;gap:.7rem;color:#e6f4ff;text-decoration:none;font-size:.94rem;font-weight:700;transition:color .2s ease}
+.ft-contact-item{display:flex;align-items:center;gap:.7rem;width:100%;border:0;background:transparent;padding:0;text-align:right;cursor:pointer;font-family:inherit;color:#e6f4ff;text-decoration:none;font-size:.94rem;font-weight:700;transition:color .2s ease}
 .ft-contact-item:hover{color:#7fe0ff}
 .ft-contact-ico{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#ffffff;background:linear-gradient(180deg,#2f8dff,#0a4cc4);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 #052a6b}
 
@@ -259,7 +289,7 @@ const css = `
 .ft-soc:focus-visible{outline:3px solid #ffffff;outline-offset:5px;border-radius:22px}
 .ft-soc-floor{position:absolute;left:50%;top:calc(var(--s) + 20px);width:72%;height:14px;margin-left:-36%;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);transition:transform .3s,opacity .3s}
 .ft-soc:hover .ft-soc-floor{transform:scale(.7);opacity:.6}
-.ft-soc-name{margin-top:.45rem;font:800 .92rem/1.2 var(--font-display),sans-serif;color:#e8f6ff;text-shadow:0 2px 0 rgba(4,26,69,.7)}
+.ft-soc-name{margin-top:.45rem;font:800 .92rem/1.2 var(--font-arabic),sans-serif;color:#e8f6ff;text-shadow:0 2px 0 rgba(4,26,69,.7)}
 
 /* ---------- Bottom 3D Dock Bar ---------- */
 .ft-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding:.95rem 1.35rem;border-radius:22px;background:linear-gradient(180deg,#0f347a 0%,#072154 100%);border:1px solid rgba(255,255,255,.18);
@@ -269,7 +299,7 @@ const css = `
 .ft-bottom-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.85rem}
 .ft-legal-link{color:var(--ice);text-decoration:none;font-size:.9rem;font-weight:700;padding:.4rem .75rem;border-radius:10px;transition:background .2s ease,color .2s ease}
 .ft-legal-link:hover{color:#ffffff;background:rgba(255,255,255,.12)}
-.ft-top-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.58rem 1rem;border-radius:14px;border:1px solid rgba(127,224,255,.4);cursor:pointer;color:#ffffff;font:800 .9rem/1 var(--font-display),var(--font-body),sans-serif;
+.ft-top-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.58rem 1rem;border-radius:14px;border:1px solid rgba(127,224,255,.4);cursor:pointer;color:#ffffff;font:800 .9rem/1 var(--font-arabic),sans-serif;
   background:linear-gradient(180deg,#38c8ff,#0a4cc4);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 3px 0 #062f80,0 10px 16px rgba(0,0,0,.35);transition:transform .2s cubic-bezier(.22,1,.36,1),filter .2s}
 .ft-top-btn:hover{transform:translateY(-3px);filter:brightness(1.08)}
 .ft-top-btn:active{transform:translateY(2px)}
@@ -279,7 +309,7 @@ const css = `
 .ft-credit-sign{position:relative;display:inline-flex;flex-direction:column;align-items:center;padding:.22rem .9rem .32rem;border-radius:999px;text-decoration:none;direction:ltr;color:#ffffff;
   background:linear-gradient(135deg,rgba(56,200,255,.18),rgba(10,76,196,.38));border:1px solid rgba(127,224,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 2px 0 #052a6b,0 8px 16px rgba(0,0,0,.28);
   transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease,border-color .22s ease,background .22s ease}
-.ft-credit-word{font-family:var(--font-display),sans-serif;font-weight:800;font-size:1.02rem;line-height:1.1;letter-spacing:.14em;font-style:italic;background:linear-gradient(90deg,#ffffff 0%,#7fe0ff 55%,#38c8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ft-credit-word{font-family:var(--font-arabic),sans-serif;font-weight:800;font-size:1.02rem;line-height:1.1;letter-spacing:.14em;font-style:italic;background:linear-gradient(90deg,#ffffff 0%,#7fe0ff 55%,#38c8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ft-credit-flourish{width:64px;height:7px;margin-top:1px;color:#38c8ff;opacity:.9;transition:transform .22s cubic-bezier(.22,1,.36,1),color .22s ease}
 .ft-credit-sign:hover{transform:translateY(-2px);border-color:#7fe0ff;background:linear-gradient(135deg,rgba(56,200,255,.32),rgba(10,76,196,.62));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 0 #052a6b,0 12px 22px rgba(0,0,0,.4),0 0 22px rgba(0,174,255,.45)}
 .ft-credit-sign:hover .ft-credit-flourish{color:#ffffff;transform:scaleX(1.08)}
@@ -316,12 +346,41 @@ const css = `
 export default function Footer() {
   const pathname = usePathname() ?? "/";
   const ctaRef = useRef<HTMLDivElement>(null);
+  const topWaRef = useRef<HTMLDivElement>(null);
+  const sideWaRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef(0);
+
+  const [topWaOpen, setTopWaOpen] = useState(false);
+  const [sideWaOpen, setSideWaOpen] = useState(false);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (topWaRef.current && !topWaRef.current.contains(target)) {
+        setTopWaOpen(false);
+      }
+      if (sideWaRef.current && !sideWaRef.current.contains(target)) {
+        setSideWaOpen(false);
+      }
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setTopWaOpen(false);
+        setSideWaOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onEsc);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onEsc);
+    };
+  }, []);
 
   const onCtaMove = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse" || rafRef.current) return;
@@ -362,7 +421,7 @@ export default function Footer() {
 
   return (
     <footer
-      className={`ft ${display.variable} ${body.variable}`}
+      className="ft"
       dir="rtl"
       lang="ar"
       aria-label="تذييل موقع لغة البيت"
@@ -392,27 +451,68 @@ export default function Footer() {
             </div>
 
             <div className="ft-cta-actions">
-              <a
-                className="ft-btn ft-btn-pulse"
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`تواصل عبر واتساب ${PHONE_LABEL}`}
-                aria-label={`تواصل عبر واتساب ${PHONE_LABEL}`}
-              >
-                <WhatsappLogo size={22} weight="fill" aria-hidden="true" />
-                <span>واتساب الآن</span>
-              </a>
+              <div ref={topWaRef} className="ft-wa-box">
+                <button
+                  type="button"
+                  onClick={() => setTopWaOpen((o) => !o)}
+                  aria-expanded={topWaOpen}
+                  aria-controls="ft-top-wa-menu"
+                  className="ft-btn ft-btn-pulse"
+                  title="تواصل عبر واتساب - لغة البيت"
+                >
+                  <WhatsappLogo size={22} weight="fill" aria-hidden="true" />
+                  <span>واتساب الآن</span>
+                </button>
 
-              <a
+                <div
+                  id="ft-top-wa-menu"
+                  role="dialog"
+                  aria-label="اختر خط الواتساب للتواصل"
+                  data-open={topWaOpen ? "true" : "false"}
+                  className="ft-wa-pop"
+                >
+                  <div className="ft-wa-pop-hd">
+                    <span>اختر خط التواصل عبر واتساب</span>
+                    <button
+                      type="button"
+                      onClick={() => setTopWaOpen(false)}
+                      aria-label="إغلاق القائمة"
+                      className="ft-wa-x"
+                    >
+                      <X size={14} weight="bold" />
+                    </button>
+                  </div>
+                  <div className="ft-wa-list">
+                    {WHATSAPP_ACCOUNTS.map((item) => (
+                      <a
+                        key={item.id}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ft-wa-opt"
+                        onClick={() => setTopWaOpen(false)}
+                      >
+                        <span className="ft-wa-opt-ico" aria-hidden="true">
+                          <WhatsappLogo size={20} weight="fill" />
+                        </span>
+                        <span className="ft-wa-opt-txt">
+                          <strong>{item.title}</strong>
+                          <small>{item.subtitle}</small>
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <Link
                 className="ft-btn ft-btn-call"
-                href={`tel:${PHONE_E164}`}
-                title={`اتصال مباشر ${PHONE_LABEL}`}
-                aria-label={`اتصال مباشر ${PHONE_LABEL}`}
+                href={PAGES.contact}
+                title="نموذج التواصل وحجز المعاينة - لغة البيت"
               >
-                <PhoneCall size={22} weight="duotone" aria-hidden="true" />
-                <span className="ft-num">{PHONE_LABEL}</span>
-              </a>
+                <span>احجز معاينة الآن</span>
+                <CaretLeft size={18} weight="bold" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </div>
@@ -488,21 +588,20 @@ export default function Footer() {
                   );
                 })}
 
-                <a
-                  href={WHATSAPP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() => setSideWaOpen(true)}
                   className="ft-svc ft-svc-wa"
-                  title="محتاج استشارة؟ كلمنا على واتساب الآن"
+                  title="محتاج استشارة؟ اختر خط الواتساب الآن"
                 >
                   <span className="ft-svc-ico" aria-hidden="true">
                     <WhatsappLogo size={24} weight="fill" />
                   </span>
                   <span className="ft-svc-txt">
                     <strong>محتاج استشارة؟</strong>
-                    <small>كلمنا على واتساب الآن</small>
+                    <small>اختر خط الواتساب الآن</small>
                   </span>
-                </a>
+                </button>
               </div>
             </div>
 
@@ -536,31 +635,70 @@ export default function Footer() {
               <div>
                 <h3 className="ft-col-title">تواصل مباشر</h3>
                 <div className="ft-contact-card">
-                  <a
-                    href={`tel:${PHONE_E164}`}
-                    className="ft-contact-item"
-                    title={`اتصال مباشر على ${PHONE_LABEL}`}
-                  >
-                    <span className="ft-contact-ico" aria-hidden="true">
-                      <PhoneCall size={18} weight="duotone" />
-                    </span>
-                    <span className="ft-num">{PHONE_LABEL}</span>
-                  </a>
+                  <div ref={sideWaRef} className="ft-wa-box" style={{ width: "100%" }}>
+                    <button
+                      type="button"
+                      onClick={() => setSideWaOpen((o) => !o)}
+                      aria-expanded={sideWaOpen}
+                      aria-controls="ft-side-wa-menu"
+                      className="ft-contact-item"
+                      title="واتساب فوري - اختر خط خدمة العملاء"
+                    >
+                      <span className="ft-contact-ico" aria-hidden="true">
+                        <WhatsappLogo size={18} weight="fill" />
+                      </span>
+                      <span>واتساب فوري · اختر الخط</span>
+                    </button>
 
-                  <a
-                    href={WHATSAPP_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ft-contact-item"
-                    title="واتساب فوري - خدمة عملاء لغة البيت"
-                  >
-                    <span className="ft-contact-ico" aria-hidden="true">
-                      <WhatsappLogo size={18} weight="fill" />
-                    </span>
-                    <span>واتساب فوري · خدمة العملاء</span>
-                  </a>
+                    <div
+                      id="ft-side-wa-menu"
+                      role="dialog"
+                      aria-label="اختر خط الواتساب للتواصل"
+                      data-open={sideWaOpen ? "true" : "false"}
+                      className="ft-wa-pop ft-wa-pop-up"
+                    >
+                      <div className="ft-wa-pop-hd">
+                        <span>اختر خط التواصل عبر واتساب</span>
+                        <button
+                          type="button"
+                          onClick={() => setSideWaOpen(false)}
+                          aria-label="إغلاق القائمة"
+                          className="ft-wa-x"
+                        >
+                          <X size={14} weight="bold" />
+                        </button>
+                      </div>
+                      <div className="ft-wa-list">
+                        {WHATSAPP_ACCOUNTS.map((item) => (
+                          <a
+                            key={item.id}
+                            href={item.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ft-wa-opt"
+                            onClick={() => setSideWaOpen(false)}
+                          >
+                            <span className="ft-wa-opt-ico" aria-hidden="true">
+                              <WhatsappLogo size={20} weight="fill" />
+                            </span>
+                            <span className="ft-wa-opt-txt">
+                              <strong>{item.title}</strong>
+                              <small>{item.subtitle}</small>
+                            </span>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
 
-                  <div className="ft-contact-item">
+                  <div className="ft-contact-item" style={{ cursor: "default" }}>
+                    <span className="ft-contact-ico" aria-hidden="true">
+                      <Clock size={18} weight="duotone" />
+                    </span>
+                    <span>متاحون على مدار 24 ساعة</span>
+                  </div>
+
+                  <div className="ft-contact-item" style={{ cursor: "default" }}>
                     <span className="ft-contact-ico" aria-hidden="true">
                       <MapPin size={18} weight="duotone" />
                     </span>

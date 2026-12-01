@@ -4,26 +4,26 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } fr
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Baloo_Bhaijaan_2, Tajawal } from "next/font/google";
 
-const display = Baloo_Bhaijaan_2({
-  subsets: ["arabic", "latin"],
-  weight: ["600", "800"],
-  variable: "--font-display",
-  display: "swap",
-});
-const body = Tajawal({
-  subsets: ["arabic", "latin"],
-  weight: ["500", "700"],
-  variable: "--font-body",
-  display: "swap",
-});
+const WHATSAPP_ACCOUNTS = [
+  {
+    id: "nav-wa-1",
+    title: "خدمة العملاء — الخط الأول",
+    subtitle: "رد فوري واستفسارات الحجز",
+    href:
+      "https://wa.me/966504461815?text=" +
+      encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت"),
+  },
+  {
+    id: "nav-wa-2",
+    title: "خدمة العملاء — الخط الثاني",
+    subtitle: "الدعم الفني ومتابعة الطلبات",
+    href:
+      "https://wa.me/966536764310?text=" +
+      encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت"),
+  },
+];
 
-/* ---------- Edit these if your slugs are different ---------- */
-const WHATSAPP_URL =
-  "https://wa.me/966551184634?text=" +
-  encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدماتكم");
-const PHONE_LABEL = "055 118 4634";
 const SERVICES_BASE = "/our-services";
 const PAGES = {
   about: "/about-us",
@@ -111,7 +111,7 @@ const WA_PATH =
 
 const css = `
 .hd{position:fixed;top:14px;left:0;right:0;z-index:1000;padding:0 clamp(.75rem,3vw,2rem);
-  direction:rtl;font-family:var(--font-body),system-ui,sans-serif;perspective:1400px;pointer-events:none}
+  direction:rtl;font-family:var(--font-arabic),system-ui,sans-serif;perspective:1400px;pointer-events:none}
 .hd *,.hd *::before,.hd *::after{box-sizing:border-box}
 .hd-wrap{position:relative;max-width:1240px;margin-inline:auto;pointer-events:auto}
 
@@ -138,7 +138,7 @@ const css = `
 .hd-nav{position:relative;margin-inline:auto}
 .hd-nav ul{display:flex;align-items:center;gap:.3rem;list-style:none;margin:0;padding:0}
 .hd-link{position:relative;display:inline-flex;align-items:center;gap:.4rem;padding:.65rem 1.1rem;border:0;border-radius:15px;
-  font:700 1.02rem/1 var(--font-body),sans-serif;color:#dcefff;text-decoration:none;cursor:pointer;background:transparent;
+  font:700 1.02rem/1 var(--font-arabic),sans-serif;color:#dcefff;text-decoration:none;cursor:pointer;background:transparent;
   transition:transform .18s ease,box-shadow .18s ease,background .18s ease,color .18s}
 .hd-link:hover,.hd-link[data-open="true"]{color:#fff;transform:translateY(-3px);
   background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05));
@@ -197,9 +197,10 @@ const css = `
 .hd-ico{flex:none;width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:1.6rem;
   background:linear-gradient(180deg,#38c8ff,#0a4cc4);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 #062f80,0 8px 10px rgba(0,0,0,.35)}
-.hd-item strong{display:block;font:800 1.08rem/1.3 var(--font-display),sans-serif;text-shadow:0 2px 0 rgba(4,26,69,.7)}
+.hd-item strong{display:block;font:800 1.08rem/1.3 var(--font-arabic),sans-serif;text-shadow:0 2px 0 rgba(4,26,69,.7)}
 .hd-item small{display:block;margin-top:.15rem;font-size:.85rem;color:#bfe9ff}
-.hd-tile-wa{background:linear-gradient(180deg,#4cf08c,#1fb457);border-color:rgba(255,255,255,.4);
+.hd-tile-wa{width:100%;text-align:right;cursor:pointer;font-family:inherit;
+  background:linear-gradient(180deg,#4cf08c,#1fb457);border-color:rgba(255,255,255,.4);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 3px 0 #128c4a,0 4px 0 #0b5d33}
 .hd-tile-wa:hover{background:linear-gradient(180deg,#5cf59a,#25c262);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 5px 0 #0b5d33,0 14px 20px rgba(0,0,0,.4),0 0 26px rgba(37,211,102,.55)}
@@ -207,10 +208,11 @@ const css = `
 .hd-tile-wa .hd-ico svg{fill:#128c4a}
 .hd-tile-wa small{color:#eafff2}
 
-/* whatsapp button */
-.hd-wa{--edge:#128c4a;--deep:#0b5d33;position:relative;flex:none;display:inline-flex;align-items:center;gap:.6rem;
-  padding:.8rem 1.25rem;border-radius:17px;text-decoration:none;color:#fff;
-  font:800 1.05rem/1 var(--font-display),var(--font-body),sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.25);
+/* whatsapp button & 3D popup menu */
+.hd-wa-box{position:relative;flex:none}
+.hd-wa{--edge:#128c4a;--deep:#0b5d33;position:relative;display:inline-flex;align-items:center;gap:.6rem;
+  padding:.8rem 1.25rem;border:0;border-radius:17px;text-decoration:none;color:#fff;cursor:pointer;
+  font:800 1.05rem/1 var(--font-arabic),sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.25);
   background:linear-gradient(180deg,#4cf08c,#1fb457);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -3px 5px rgba(0,0,0,.18),
     0 1px 0 var(--edge),0 2px 0 var(--edge),0 3px 0 var(--edge),0 4px 0 var(--edge),0 5px 0 var(--deep),0 6px 0 var(--deep),
@@ -222,7 +224,35 @@ const css = `
 .hd-wa:active{transform:translateY(5px);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 1px 0 var(--edge),0 2px 0 var(--deep),0 5px 8px rgba(0,0,0,.5)}
 .hd-wa svg{flex:none;width:24px;height:24px;fill:#fff}
-.hd-wa span{direction:ltr;unicode-bidi:isolate;letter-spacing:.02em}
+
+.hd-wa-pop{position:absolute;top:calc(100% + 14px);left:0;width:280px;padding:.85rem;border-radius:22px;z-index:1100;
+  background:linear-gradient(165deg,#002b6b 0%,#001d4a 60%,#001233 100%);
+  border:1px solid rgba(56,198,255,.45);transform-origin:top left;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 0 #001233,0 24px 42px rgba(0,0,0,.68),0 0 32px rgba(0,168,243,.25);
+  transition:opacity .24s cubic-bezier(.22,1,.36,1),transform .24s cubic-bezier(.22,1,.36,1),visibility .24s}
+.hd-wa-pop[data-open="false"]{opacity:0;visibility:hidden;pointer-events:none;
+  transform:perspective(700px) rotateX(14deg) translateY(-8px) scale(.95)}
+.hd-wa-pop[data-open="true"]{opacity:1;visibility:visible;pointer-events:auto;
+  transform:perspective(700px) rotateX(0deg) translateY(0) scale(1)}
+.hd-wa-pop-hd{display:flex;align-items:center;justify-content:space-between;padding:.1rem .25rem .6rem;margin-bottom:.6rem;
+  border-bottom:1px solid rgba(56,198,255,.22)}
+.hd-wa-pop-hd span{font-size:.84rem;font-weight:800;color:#7fe0ff}
+.hd-wa-x{width:26px;height:26px;border-radius:999px;border:1px solid rgba(56,198,255,.3);background:rgba(0,18,51,.7);
+  color:#d6ecff;display:grid;place-items:center;cursor:pointer;font-size:.8rem;line-height:1}
+.hd-wa-x:hover{background:#0052b4;color:#fff}
+.hd-wa-list{display:flex;flex-direction:column;gap:.55rem}
+.hd-wa-opt{display:flex;align-items:center;gap:.65rem;padding:.7rem .8rem;border-radius:16px;text-decoration:none;color:#fff;
+  border:1px solid rgba(114,245,165,.45);background:linear-gradient(180deg,#163d66 0%,#0b2749 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 0 #05162d,0 10px 18px rgba(0,0,0,.38);
+  transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s,filter .2s}
+.hd-wa-opt:hover{transform:translateY(-2px);border-color:#4cf08c;filter:brightness(1.08)}
+.hd-wa-opt:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 0 #05162d}
+.hd-wa-opt-ico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(180deg,#4cf08c 0%,#1fb457 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 0 #0b5d33}
+.hd-wa-opt-ico svg{width:20px;height:20px;fill:#fff}
+.hd-wa-opt-txt{display:flex;flex-direction:column;line-height:1.3}
+.hd-wa-opt-txt strong{font-size:.85rem;font-weight:800;color:#fff}
+.hd-wa-opt-txt small{font-size:.71rem;font-weight:600;color:#bfe6ff}
 
 /* burger */
 .hd-burger{display:none;position:relative;flex:none;width:50px;height:50px;border:0;border-radius:15px;cursor:pointer;padding:0;
@@ -240,7 +270,6 @@ const css = `
 /* mobile drawer */
 .hd-drawer{display:none}
 
-/* the number hides earlier now, to make room for the social tiles */
 @media (max-width:1260px){.hd-wa-txt{display:none}.hd-wa{padding:.8rem .9rem}.hd-sb{--s:36px}}
 @media (max-width:1100px){.hd-link{padding:.65rem .8rem}}
 @media (max-width:999px){.hd-soc{display:none}}
@@ -270,11 +299,10 @@ const css = `
   .hd-sub .hd-ico{width:42px;height:42px;font-size:1.3rem}
   .hd-drawer .hd-soc-m{display:block;margin-top:1rem;padding:1rem .8rem 1.1rem;border-radius:20px;text-align:center;
     background:rgba(2,14,42,.45);border:1px solid rgba(127,224,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 0 #031436}
-  .hd-soc-m p{margin:0 0 .9rem;font:800 1rem/1.3 var(--font-display),sans-serif;color:#eff8ff;text-shadow:0 2px 0 rgba(4,26,69,.7)}
+  .hd-soc-m p{margin:0 0 .9rem;font:800 1rem/1.3 var(--font-arabic),sans-serif;color:#eff8ff;text-shadow:0 2px 0 rgba(4,26,69,.7)}
   .hd-drawer .hd-soc-m ul{display:flex;flex-wrap:wrap;justify-content:center;gap:.9rem}
   .hd-soc-m .hd-sb{--s:56px;border-radius:17px}
-  .hd-drawer .hd-wa{width:100%;justify-content:center;margin-top:1rem;padding:1.05rem;font-size:1.15rem}
-  .hd-drawer .hd-wa-txt{display:inline}
+  .hd-drawer-wa{margin-top:1rem;display:grid;gap:.55rem}
 }
 @media (prefers-reduced-motion:reduce){
   .hd *{transition:none!important}
@@ -295,6 +323,7 @@ export default function Header() {
   const [open, setOpen] = useState(false); // desktop dropdown
   const [mobile, setMobile] = useState(false); // mobile drawer
   const [mSvc, setMSvc] = useState(false); // mobile services accordion
+  const [waOpen, setWaOpen] = useState(false); // whatsapp 3D popup
   const [scrolled, setScrolled] = useState(false);
 
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -308,6 +337,7 @@ export default function Header() {
     setOpen(false);
     setMobile(false);
     setMSvc(false);
+    setWaOpen(false);
     hoverOpened.current = false;
   };
 
@@ -333,7 +363,7 @@ export default function Header() {
   };
   const onServicesClick = () => {
     if (hoverOpened.current) {
-      hoverOpened.current = false; // opened by hover: first click keeps it open
+      hoverOpened.current = false;
       return;
     }
     setOpen((o) => !o);
@@ -356,12 +386,14 @@ export default function Header() {
       if (e.key === "Escape") {
         setOpen(false);
         setMobile(false);
+        setWaOpen(false);
       }
     };
     const onDown = (e: globalThis.PointerEvent) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
         setOpen(false);
         setMobile(false);
+        setWaOpen(false);
       }
     };
     const onResize = () => {
@@ -426,7 +458,7 @@ export default function Header() {
   ));
 
   return (
-    <header className={`hd ${display.variable} ${body.variable}`} data-scrolled={scrolled} dir="rtl" lang="ar">
+    <header className="hd" data-scrolled={scrolled} dir="rtl" lang="ar">
       <style dangerouslySetInnerHTML={{ __html: css }} />
 
       <div className="hd-wrap" ref={wrapRef}>
@@ -499,17 +531,64 @@ export default function Header() {
             {socialItems}
           </ul>
 
-          <a
-            className="hd-wa"
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={`تواصل عبر واتساب ${PHONE_LABEL}`}
-            aria-label={`تواصل عبر واتساب ${PHONE_LABEL}`}
-          >
-            {waIcon}
-            <span className="hd-wa-txt">{PHONE_LABEL}</span>
-          </a>
+          <div className="hd-wa-box">
+            <button
+              type="button"
+              className="hd-wa"
+              aria-expanded={waOpen}
+              aria-controls="hd-wa-popup"
+              title="تواصل عبر واتساب - لغة البيت"
+              aria-label="تواصل عبر واتساب"
+              onClick={() => {
+                setOpen(false);
+                setMobile(false);
+                setWaOpen((w) => !w);
+              }}
+            >
+              {waIcon}
+              <span className="hd-wa-txt">واتساب</span>
+            </button>
+
+            <div
+              id="hd-wa-popup"
+              role="dialog"
+              aria-label="اختر خط الواتساب للتواصل"
+              data-open={waOpen ? "true" : "false"}
+              className="hd-wa-pop"
+            >
+              <div className="hd-wa-pop-hd">
+                <span>اختر خط التواصل عبر واتساب</span>
+                <button
+                  type="button"
+                  className="hd-wa-x"
+                  aria-label="إغلاق القائمة"
+                  onClick={() => setWaOpen(false)}
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="hd-wa-list">
+                {WHATSAPP_ACCOUNTS.map((item) => (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hd-wa-opt"
+                    onClick={closeAll}
+                  >
+                    <span className="hd-wa-opt-ico" aria-hidden="true">
+                      {waIcon}
+                    </span>
+                    <span className="hd-wa-opt-txt">
+                      <strong>{item.title}</strong>
+                      <small>{item.subtitle}</small>
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
 
           <button
             type="button"
@@ -517,7 +596,10 @@ export default function Header() {
             aria-label={mobile ? "إغلاق القائمة" : "فتح القائمة"}
             aria-expanded={mobile}
             aria-controls="hd-drawer"
-            onClick={() => setMobile((m) => !m)}
+            onClick={() => {
+              setWaOpen(false);
+              setMobile((m) => !m);
+            }}
           >
             <i />
             <i />
@@ -550,19 +632,21 @@ export default function Header() {
                 </span>
               </Link>
             ))}
-            <a
+            <button
+              type="button"
               className="hd-item hd-tile-wa"
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="محتاج استشارة؟ كلمنا على واتساب الآن"
+              title="محتاج استشارة؟ اختر خط الواتساب"
+              onClick={() => {
+                setOpen(false);
+                setWaOpen(true);
+              }}
             >
               <span className="hd-ico" aria-hidden="true">{waIcon}</span>
               <span>
                 <strong>محتاج استشارة؟</strong>
-                <small>كلمنا على واتساب الآن</small>
+                <small>اختر خط الواتساب الآن</small>
               </span>
-            </a>
+            </button>
           </div>
         </div>
 
@@ -630,16 +714,26 @@ export default function Header() {
             <ul aria-label="حسابات لغة البيت على وسائل التواصل الاجتماعي">{socialItems}</ul>
           </div>
 
-          <a
-            className="hd-wa"
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={`تواصل عبر واتساب ${PHONE_LABEL}`}
-          >
-            {waIcon}
-            <span className="hd-wa-txt">{PHONE_LABEL}</span>
-          </a>
+          <div className="hd-drawer-wa">
+            {WHATSAPP_ACCOUNTS.map((item) => (
+              <a
+                key={item.id}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hd-wa-opt"
+                onClick={closeAll}
+              >
+                <span className="hd-wa-opt-ico" aria-hidden="true">
+                  {waIcon}
+                </span>
+                <span className="hd-wa-opt-txt">
+                  <strong>{item.title}</strong>
+                  <small>{item.subtitle}</small>
+                </span>
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </header>
