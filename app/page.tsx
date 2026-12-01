@@ -1,4 +1,3 @@
-import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import ServicesSection from "@/components/ServicesSection";
 import Team from "@/components/Team";
@@ -12,20 +11,17 @@ import MapSection from "@/components/MapSection";
 
 export default function HomePage() {
   return (
-    <>
-      <Navbar />
-      <main id="main-content">
-        <Hero />
-        <ServicesSection />
-        <Team />
-        <AboutSection />
-        <WorksSection />
-        <Testimonials />
-        <CompanySection />
-        <HomeBlogSection />
-        <ContactSection />
-        <MapSection />
-      </main>
-    </>
+    <main id="main-content">
+      <Hero />
+      <ServicesSection />
+      <Team />
+      <AboutSection />
+      <WorksSection />
+      <Testimonials />
+      <CompanySection />
+      <HomeBlogSection />
+      <ContactSection />
+      <MapSection />
+    </main>
   );
 }

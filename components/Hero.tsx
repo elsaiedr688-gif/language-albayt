@@ -1,22 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type PointerEvent } from "react";
-import { Baloo_Bhaijaan_2, Tajawal } from "next/font/google";
 import { ArrowDown, WhatsappLogo } from "@phosphor-icons/react";
-
-const display = Baloo_Bhaijaan_2({
-  subsets: ["arabic", "latin"],
-  weight: ["600", "800"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const body = Tajawal({
-  subsets: ["arabic", "latin"],
-  weight: ["500", "700"],
-  variable: "--font-body",
-  display: "swap",
-});
 
 const WHATSAPP_URL =
   "https://wa.me/966551184634?text=" +
@@ -34,7 +19,7 @@ const HERO_STYLES = `
   --wa-dark: #128c4a;
   --wa-deep: #0b5d33;
 
-  font-family: var(--font-body), system-ui, sans-serif;
+  font-family: var(--font-arabic), system-ui, sans-serif;
   background: var(--navy-900);
   color: #ffffff;
   overflow-x: clip;
@@ -124,7 +109,7 @@ const HERO_STYLES = `
 
 .albayt-hero-title {
   margin: 1.1rem 0 0.4rem;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-arabic), sans-serif;
   font-weight: 800;
   font-size: clamp(3rem, 5.6vw, 5.2rem);
   line-height: 1.08;
@@ -183,7 +168,7 @@ const HERO_STYLES = `
   border-radius: 18px;
   text-decoration: none;
   cursor: pointer;
-  font: 800 1.12rem/1.2 var(--font-display), var(--font-body), sans-serif;
+  font: 800 1.12rem/1.2 var(--font-arabic), sans-serif;
   color: #ffffff;
   background: linear-gradient(180deg, var(--face-top), var(--face-bot));
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
@@ -444,16 +429,12 @@ export default function HeroSection() {
   };
 
   return (
-    <div
-      id="hero"
-      className={`albayt-hero-wrap ${display.variable} ${body.variable}`}
-      dir="rtl"
-      lang="ar"
-    >
+    <div id="hero" className="albayt-hero-wrap" dir="rtl" lang="ar">
       <style dangerouslySetInnerHTML={{ __html: HERO_STYLES }} />
 
       <section
         ref={heroRef}
+        aria-labelledby="albayt-hero-title"
         className="albayt-hero-section"
         onPointerMove={onMove}
         onPointerLeave={onLeave}
@@ -464,10 +445,12 @@ export default function HeroSection() {
           <div className="albayt-hero-copy-perspective">
             <div className="albayt-hero-copy">
               <span className="albayt-hero-tag">
-                <i /> متاحون الآن في الرياض · 055 118 4634
+                <i aria-hidden="true" /> متاحون الآن في الرياض · 055 118 4634
               </span>
 
-              <h1 className="albayt-hero-title">لغة البيت</h1>
+              <h1 id="albayt-hero-title" className="albayt-hero-title">
+                لغة البيت
+              </h1>
               <p className="albayt-hero-lead">كل ما يحتاجه بيتك في مكان واحد</p>
               <p className="albayt-hero-sub">
                 كشف تسربات المياه والمسابح بدون تكسير، عوازل مائية، تمديد غاز
@@ -500,6 +483,7 @@ export default function HeroSection() {
 
           <div
             className="albayt-hero-video-wrap"
+            role="region"
             aria-label="عرض ميداني لخدمات لغة البيت"
           >
             <div className="albayt-hero-video-glow" aria-hidden="true" />
@@ -508,12 +492,15 @@ export default function HeroSection() {
                 ref={videoRef}
                 className="albayt-hero-video"
                 src="/hero.mp4"
+                aria-label="فيديو توضيحي لخدمات شركة لغة البيت"
                 autoPlay
                 muted
                 loop
                 playsInline
-                preload="auto"
-              />
+                preload="metadata"
+              >
+                <track kind="captions" label="العربية" />
+              </video>
             </div>
           </div>
         </div>

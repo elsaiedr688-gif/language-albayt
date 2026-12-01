@@ -189,9 +189,11 @@ export default function HeroSection() {
                   return (
                     <button
                       key={service.id}
+                      id={`hero-tab-${service.id}`}
                       type="button"
                       role="tab"
                       aria-selected={isSelected}
+                      aria-controls="hero-service-panel"
                       onClick={() => setSelectedService(service)}
                       className={`button-xsm rounded-lg px-3 py-2 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A8F3] ${
                         isSelected
@@ -271,6 +273,7 @@ export default function HeroSection() {
                 <video
                   ref={videoRef}
                   src={siteConfig.heroVideoPath}
+                  aria-label="عرض ميداني لخدمات لغة البيت"
                   autoPlay
                   loop
                   muted
@@ -288,7 +291,12 @@ export default function HeroSection() {
             </div>
 
             {/* Live Service Diagnostic Dock (Docked below the video frame) */}
-            <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-3">
+            <div
+              id="hero-service-panel"
+              role="tabpanel"
+              aria-labelledby={`hero-tab-${selectedService.id}`}
+              className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-3"
+            >
               <div className="rounded-2xl border border-[#D6ECFF] bg-[#FFFFFF] p-4 md:col-span-2">
                 <div className="mb-1 flex flex-wrap items-center gap-2">
                   <span className="title-3 text-[#002B6B]">
