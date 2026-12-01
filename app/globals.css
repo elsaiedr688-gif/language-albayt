@@ -249,6 +249,7 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
 /* =========================================================
    Global Architectural Motion Background (Transform & Opacity only)
    Curve: cubic-bezier(0.22, 1, 0.36, 1) per B7
@@ -384,4 +385,10 @@ body {
     transition-duration: 200ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* تسريع الرسم الأولي للصفحة بتأجيل رسم السكاشن خارج الشاشة */
+section:not(#hero) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }

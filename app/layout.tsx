@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import SiteChrome from "@/components/SiteChrome";
@@ -9,9 +8,10 @@ const SITE_URL = "https://language-albayt.com";
 
 const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "700"],
   variable: "--font-arabic",
   display: "swap",
+  preload: true,
 });
 
 export const viewport: Viewport = {
@@ -62,9 +62,7 @@ export default function RootLayout({
       className={`${ibmPlexArabic.variable} bg-[#001233]`}
     >
       <body className="min-h-screen bg-[#001233] text-[#FFFFFF] antialiased selection:bg-[#0052B4] selection:text-[#FFFFFF]">
-        <Suspense fallback={<div className="min-h-screen bg-[#001233]">{children}</div>}>
-          <SiteChrome>{children}</SiteChrome>
-        </Suspense>
+        <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
   );

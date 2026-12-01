@@ -751,7 +751,7 @@ export default function HeroSection() {
                 muted
                 loop
                 playsInline
-                preload="metadata"
+                preload="none"
               >
                 <track kind="captions" label="العربية" />
               </video>
