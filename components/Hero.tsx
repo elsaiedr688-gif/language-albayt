@@ -560,8 +560,15 @@ export default function HeroSection() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const waMenuRef = useRef<HTMLDivElement>(null);
   const [waOpen, setWaOpen] = useState(false);
+  const [loadVideo, setLoadVideo] = useState(false);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => setLoadVideo(true), 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!loadVideo) return;
     const vid = videoRef.current;
     if (!vid) return;
 
@@ -584,7 +591,7 @@ export default function HeroSection() {
       window.removeEventListener("pointerdown", tryPlay);
       window.removeEventListener("scroll", tryPlay);
     };
-  }, []);
+  }, [loadVideo]);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -738,9 +745,9 @@ export default function HeroSection() {
               <video
                 ref={videoRef}
                 className="albayt-hero-video"
-                src="/hero.mp4"
+                src={loadVideo ? "/hero.mp4" : undefined}
                 aria-label="فيديو توضيحي لخدمات شركة لغة البيت"
-                autoPlay
+                autoPlay={loadVideo}
                 muted
                 loop
                 playsInline
