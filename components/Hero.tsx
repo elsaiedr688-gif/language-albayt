@@ -131,16 +131,9 @@ const HERO_STYLES = `
   color: #eff8ff;
   transform: translateZ(50px);
   text-shadow:
-    0 1px 0 #7fcfff,
-    0 2px 0 #38c6ff,
-    0 3px 0 #00a8f3,
-    0 4px 0 #0077d4,
-    0 5px 0 #0052b4,
-    0 6px 0 #003f8c,
-    0 7px 0 #002b6b,
-    0 8px 0 #001d4a,
-    0 16px 22px rgba(0, 0, 0, 0.5),
-    0 0 48px rgba(0, 168, 243, 0.35);
+    0 2px 0 #00a8f3,
+    0 5px 0 #003f8c,
+    0 14px 24px rgba(0, 0, 0, 0.55);
 }
 
 .albayt-hero-lead {

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import SiteChrome from "@/components/SiteChrome";
@@ -62,7 +63,9 @@ export default function RootLayout({
       className={`${ibmPlexArabic.variable} bg-[#001233]`}
     >
       <body className="min-h-screen bg-[#001233] text-[#FFFFFF] antialiased selection:bg-[#0052B4] selection:text-[#FFFFFF]">
-        <SiteChrome>{children}</SiteChrome>
+        <Suspense fallback={<div className="min-h-screen bg-[#001233]">{children}</div>}>
+          <SiteChrome>{children}</SiteChrome>
+        </Suspense>
       </body>
     </html>
   );
