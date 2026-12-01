@@ -5,6 +5,7 @@ const STATIC_REDIRECTS: Record<string, string> = {
   "/عن-الشركة": "/about-us",
   "/اتصل-بنا": "/contact-us",
   "/فروعنا": "/branches",
+  "/المقالات": "/blog",
 };
 
 export function proxy(request: NextRequest) {
@@ -31,9 +32,16 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 301);
   }
 
+  if (decodedPath.startsWith("/المقالات/")) {
+    const slug = decodedPath.slice("/المقالات/".length);
+    const url = request.nextUrl.clone();
+    url.pathname = `/blog/${slug}`;
+    return NextResponse.redirect(url, 301);
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|studio|.*\\..*).*)"],
 };
