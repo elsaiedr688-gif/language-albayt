@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { ArrowDown, ArrowLeft, WhatsappLogo, X } from "@phosphor-icons/react";
+import { ArrowDown, ArrowLeft, Play, WhatsappLogo, X } from "@phosphor-icons/react";
 
 const WHATSAPP_ACCOUNTS = [
   {
@@ -434,6 +434,7 @@ const HERO_STYLES = `
   width: 100%;
   padding: 10px;
   border-radius: 28px;
+  cursor: pointer;
   background: linear-gradient(150deg, #38c6ff, #0052b4 48%, #002b6b);
   transform: rotateY(calc(5deg + var(--mx, 0) * 4deg))
     rotateX(calc(3deg + var(--my, 0) * -3deg));
@@ -468,9 +469,36 @@ const HERO_STYLES = `
   object-fit: cover;
   border-radius: 20px;
   background:
-    radial-gradient(65% 65% at 50% 45%, rgba(0, 82, 180, 0.5), rgba(0, 18, 51, 0.96)),
+    radial-gradient(65% 65% at 50% 45%, rgba(0, 119, 230, 0.55), rgba(0, 18, 51, 0.96)),
     #001233;
   pointer-events: none;
+}
+
+.albayt-hero-play-badge {
+  position: absolute;
+  inset: 10px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  background: radial-gradient(circle, rgba(0, 29, 74, 0.25), rgba(0, 18, 51, 0.62));
+  transition: opacity 0.25s ease;
+}
+
+.albayt-hero-play-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #38c6ff, #0052b4);
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 6px 0 #002b6b, 0 16px 28px rgba(0, 0, 0, 0.55);
 }
 
 .albayt-hero-frame::after {
@@ -535,10 +563,12 @@ const HERO_STYLES = `
   }
 
   .albayt-hero-video,
+  .albayt-hero-play-badge,
   .albayt-hero-frame::after {
     border-radius: 14px;
   }
 
+  .albayt-hero-play-badge,
   .albayt-hero-frame::after {
     inset: 7px;
   }
@@ -566,15 +596,17 @@ export default function HeroSection() {
 
   useEffect(() => {
     const startVideo = () => setLoadVideo(true);
-    const timer = window.setTimeout(startVideo, 6500);
 
     window.addEventListener("pointerdown", startVideo, { once: true, passive: true });
+    window.addEventListener("touchstart", startVideo, { once: true, passive: true });
+    window.addEventListener("mousemove", startVideo, { once: true, passive: true });
     window.addEventListener("scroll", startVideo, { once: true, passive: true });
     window.addEventListener("keydown", startVideo, { once: true, passive: true });
 
     return () => {
-      window.clearTimeout(timer);
       window.removeEventListener("pointerdown", startVideo);
+      window.removeEventListener("touchstart", startVideo);
+      window.removeEventListener("mousemove", startVideo);
       window.removeEventListener("scroll", startVideo);
       window.removeEventListener("keydown", startVideo);
     };
@@ -750,7 +782,10 @@ export default function HeroSection() {
             aria-label="عرض ميداني لخدمات لغة البيت"
           >
             <div className="albayt-hero-video-glow" aria-hidden="true" />
-            <div className="albayt-hero-frame">
+            <div
+              className="albayt-hero-frame"
+              onClick={() => setLoadVideo(true)}
+            >
               <video
                 ref={videoRef}
                 className="albayt-hero-video"
@@ -764,6 +799,15 @@ export default function HeroSection() {
               >
                 <track kind="captions" label="العربية" />
               </video>
+
+              {!loadVideo && (
+                <div className="albayt-hero-play-badge" aria-hidden="true">
+                  <span className="albayt-hero-play-circle">
+                    <Play size={28} weight="fill" />
+                  </span>
+                  <span>عرض ميداني لخدمات لغة البيت</span>
+                </div>
+              )}
             </div>
           </div>
         </div>

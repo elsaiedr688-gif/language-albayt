@@ -394,6 +394,8 @@ export default function Team() {
                   src={m.img}
                   alt={imgAlt(m)}
                   title={`${m.name} - ${m.role}`}
+                  width={420}
+                  height={500}
                   loading="lazy"
                   decoding="async"
                 />
@@ -522,6 +524,8 @@ export default function Team() {
                     src={t.img}
                     alt={imgAlt(t)}
                     title={`${t.name} - ${t.role}`}
+                    width={88}
+                    height={88}
                     loading="lazy"
                     decoding="async"
                   />
