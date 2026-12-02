@@ -26,9 +26,11 @@ const WHATSAPP_ACCOUNTS = [
 
 const SERVICES_BASE = "/our-services";
 const PAGES = {
+  team: "/team",
+  branches: "/branches",
+  blog: "/blog",
   about: "/about-us",
   contact: "/contact-us",
-  privacy: "/privacy-policy",
 };
 
 const services = [
@@ -113,9 +115,9 @@ const css = `
 .hd{position:fixed;top:14px;left:0;right:0;z-index:1000;padding:0 clamp(.75rem,3vw,2rem);
   direction:rtl;font-family:var(--font-arabic),system-ui,sans-serif;perspective:1400px;pointer-events:none}
 .hd *,.hd *::before,.hd *::after{box-sizing:border-box}
-.hd-wrap{position:relative;max-width:1240px;margin-inline:auto;pointer-events:auto}
+.hd-wrap{position:relative;max-width:1280px;margin-inline:auto;pointer-events:auto}
 
-.hd-bar{position:relative;display:flex;align-items:center;gap:1rem;height:76px;padding:0 1.1rem;border-radius:26px;
+.hd-bar{position:relative;display:flex;align-items:center;gap:.75rem;height:76px;padding:0 1.05rem;border-radius:26px;
   background:linear-gradient(180deg,#143c8c 0%,#0a2a6b 55%,#06204f 100%);
   border:1px solid rgba(255,255,255,.22);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 8px rgba(0,0,0,.28),
@@ -136,9 +138,9 @@ const css = `
 
 /* nav */
 .hd-nav{position:relative;margin-inline:auto}
-.hd-nav ul{display:flex;align-items:center;gap:.3rem;list-style:none;margin:0;padding:0}
-.hd-link{position:relative;display:inline-flex;align-items:center;gap:.4rem;padding:.65rem 1.1rem;border:0;border-radius:15px;
-  font:700 1.02rem/1 var(--font-arabic),sans-serif;color:#dcefff;text-decoration:none;cursor:pointer;background:transparent;
+.hd-nav ul{display:flex;align-items:center;gap:.2rem;list-style:none;margin:0;padding:0}
+.hd-link{position:relative;display:inline-flex;align-items:center;gap:.35rem;padding:.62rem .78rem;border:0;border-radius:14px;
+  font:700 .95rem/1 var(--font-arabic),sans-serif;color:#dcefff;text-decoration:none;cursor:pointer;background:transparent;white-space:nowrap;
   transition:transform .18s ease,box-shadow .18s ease,background .18s ease,color .18s}
 .hd-link:hover,.hd-link[data-open="true"]{color:#fff;transform:translateY(-3px);
   background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05));
@@ -153,11 +155,11 @@ const css = `
 .hd-link[data-open="true"] .hd-chev{transform:rotate(180deg)}
 
 /* social media (3D brand tiles) */
-.hd-soc{display:flex;align-items:center;gap:.45rem;flex:none;list-style:none;margin:0;padding:0}
-.hd-soc::before{content:"";width:2px;height:32px;margin-inline-end:.3rem;border-radius:2px;
+.hd-soc{display:flex;align-items:center;gap:.4rem;flex:none;list-style:none;margin:0;padding:0}
+.hd-soc::before{content:"";width:2px;height:32px;margin-inline-end:.25rem;border-radius:2px;
   background:linear-gradient(180deg,transparent,rgba(127,224,255,.65),transparent)}
 .hd-soc li{display:flex}
-.hd-sb{--s:38px;position:relative;display:grid;place-items:center;width:var(--s);height:var(--s);border-radius:12px;color:#fff;text-decoration:none;
+.hd-sb{--s:36px;position:relative;display:grid;place-items:center;width:var(--s);height:var(--s);border-radius:12px;color:#fff;text-decoration:none;
   background:linear-gradient(160deg,var(--c1),var(--c2));border:1px solid rgba(255,255,255,.3);transform-style:preserve-3d;
   box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 7px rgba(0,0,0,.25),
     0 1px 0 var(--edge),0 2px 0 var(--edge),0 3px 0 var(--edge),0 4px 0 var(--deep),0 5px 0 var(--deep),
@@ -210,9 +212,9 @@ const css = `
 
 /* whatsapp button & 3D popup menu */
 .hd-wa-box{position:relative;flex:none}
-.hd-wa{--edge:#128c4a;--deep:#0b5d33;position:relative;display:inline-flex;align-items:center;gap:.6rem;
-  padding:.8rem 1.25rem;border:0;border-radius:17px;text-decoration:none;color:#fff;cursor:pointer;
-  font:800 1.05rem/1 var(--font-arabic),sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.25);
+.hd-wa{--edge:#128c4a;--deep:#0b5d33;position:relative;display:inline-flex;align-items:center;gap:.55rem;
+  padding:.78rem 1.15rem;border:0;border-radius:17px;text-decoration:none;color:#fff;cursor:pointer;
+  font:800 1rem/1 var(--font-arabic),sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.25);
   background:linear-gradient(180deg,#4cf08c,#1fb457);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -3px 5px rgba(0,0,0,.18),
     0 1px 0 var(--edge),0 2px 0 var(--edge),0 3px 0 var(--edge),0 4px 0 var(--edge),0 5px 0 var(--deep),0 6px 0 var(--deep),
@@ -223,7 +225,7 @@ const css = `
 .hd-wa:hover{transform:translateY(-3px);filter:brightness(1.07)}
 .hd-wa:active{transform:translateY(5px);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 1px 0 var(--edge),0 2px 0 var(--deep),0 5px 8px rgba(0,0,0,.5)}
-.hd-wa svg{flex:none;width:24px;height:24px;fill:#fff}
+.hd-wa svg{flex:none;width:23px;height:23px;fill:#fff}
 
 .hd-wa-pop{position:absolute;top:calc(100% + 14px);left:0;width:280px;padding:.85rem;border-radius:22px;z-index:1100;
   background:linear-gradient(165deg,#002b6b 0%,#001d4a 60%,#001233 100%);
@@ -270,9 +272,8 @@ const css = `
 /* mobile drawer */
 .hd-drawer{display:none}
 
-@media (max-width:1260px){.hd-wa-txt{display:none}.hd-wa{padding:.8rem .9rem}.hd-sb{--s:36px}}
-@media (max-width:1100px){.hd-link{padding:.65rem .8rem}}
-@media (max-width:999px){.hd-soc{display:none}}
+@media (max-width:1280px){.hd-wa-txt{display:none}.hd-wa{padding:.78rem .85rem}.hd-sb{--s:34px}.hd-link{padding:.6rem .65rem;font-size:.92rem}}
+@media (max-width:1100px){.hd-soc{display:none}}
 @media (max-width:960px){
   .hd-nav,.hd-panel{display:none}
   .hd-burger{display:block}
@@ -419,9 +420,11 @@ export default function Header() {
   }, [mobile]);
 
   const pageLinks = [
+    { label: "الفريق", href: PAGES.team },
+    { label: "فروعنا", href: PAGES.branches },
+    { label: "المدونة", href: PAGES.blog },
     { label: "من نحن", href: PAGES.about },
     { label: "اتصل بنا", href: PAGES.contact },
-    { label: "سياسة الخصوصية", href: PAGES.privacy },
   ];
 
   const waIcon = (
