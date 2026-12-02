@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Baloo_Bhaijaan_2, Tajawal } from "next/font/google";
 import {
   ArrowLeft,
   MapPin,
@@ -15,20 +14,6 @@ import {
   SERVICE_PHONE_E164,
   buildServiceWhatsAppUrl,
 } from "@/data/services";
-
-const display = Baloo_Bhaijaan_2({
-  subsets: ["arabic", "latin"],
-  weight: ["600", "800"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const body = Tajawal({
-  subsets: ["arabic", "latin"],
-  weight: ["500", "700"],
-  variable: "--font-body",
-  display: "swap",
-});
 
 type BranchTabItem = {
   id: string;
@@ -126,9 +111,11 @@ const BRANCHES_SECTION_CSS = `
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
   direction: rtl;
   color: #ffffff;
-  font-family: var(--font-body), system-ui, sans-serif;
+  font-family: var(--font-arabic), system-ui, sans-serif;
   padding-block: clamp(4rem, 7vw, 6.5rem);
   background:
     radial-gradient(50% 42% at 22% 18%, rgba(0, 168, 243, 0.24), transparent 70%),
@@ -200,16 +187,13 @@ const BRANCHES_SECTION_CSS = `
 
 .brs-h2 {
   margin: 0.9rem 0 0;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-arabic), sans-serif;
   font-weight: 800;
   font-size: clamp(2.4rem, 5vw, 3.8rem);
   line-height: 1.15;
   color: #eff8ff;
   text-shadow:
-    0 1px 0 #7fcfff,
-    0 2px 0 #38c6ff,
-    0 3px 0 #00a8f3,
-    0 4px 0 #0052b4,
+    0 2px 0 #00a8f3,
     0 5px 0 #002b6b,
     0 14px 20px rgba(0, 0, 0, 0.45);
 }
@@ -222,7 +206,6 @@ const BRANCHES_SECTION_CSS = `
   background: linear-gradient(90deg, #38c6ff, #0052b4);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 2px 0 #003f8c,
     0 3px 0 #002b6b,
     0 10px 14px rgba(0, 0, 0, 0.4);
 }
@@ -261,7 +244,7 @@ const BRANCHES_SECTION_CSS = `
   color: #eff8ff;
   text-align: right;
   cursor: pointer;
-  font: 800 1.02rem/1.4 var(--font-display), var(--font-body), sans-serif;
+  font: 800 1.02rem/1.4 var(--font-arabic), sans-serif;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 0 #001f4f, 0 14px 24px rgba(0, 0, 0, 0.35);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease;
 }
@@ -327,7 +310,7 @@ const BRANCHES_SECTION_CSS = `
 
 .brs-panel-body h3 {
   margin: 0 0 0.75rem;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-arabic), sans-serif;
   font-weight: 800;
   font-size: clamp(1.5rem, 2.6vw, 2.05rem);
   color: #ffffff;
@@ -362,7 +345,7 @@ const BRANCHES_SECTION_CSS = `
   text-decoration: none;
   cursor: pointer;
   color: #ffffff;
-  font: 800 1rem/1.2 var(--font-display), var(--font-body), sans-serif;
+  font: 800 1rem/1.2 var(--font-arabic), sans-serif;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
   background: linear-gradient(180deg, var(--face-top), var(--face-bot));
   box-shadow:
@@ -427,7 +410,7 @@ export default function BranchesSection() {
   return (
     <section
       id="branches"
-      className={`brs ${display.variable} ${body.variable}`}
+      className="brs"
       dir="rtl"
       lang="ar"
       aria-labelledby="branches-sec-title"

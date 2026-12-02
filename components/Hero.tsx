@@ -22,26 +22,6 @@ const WHATSAPP_ACCOUNTS = [
   },
 ];
 
-const HERO_POSTER_DATA_URI =
-  "data:image/svg+xml;utf8," +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
-      <defs>
-        <radialGradient id="g" cx="50%" cy="45%" r="65%">
-          <stop offset="0%" stop-color="#0052b4" stop-opacity="0.55"/>
-          <stop offset="55%" stop-color="#001d4a" stop-opacity="0.95"/>
-          <stop offset="100%" stop-color="#001233" stop-opacity="1"/>
-        </radialGradient>
-        <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
-          <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#38c6ff" stroke-opacity="0.14" stroke-width="1"/>
-        </pattern>
-      </defs>
-      <rect width="1280" height="720" fill="#001233"/>
-      <rect width="1280" height="720" fill="url(#g)"/>
-      <rect width="1280" height="720" fill="url(#grid)"/>
-    </svg>`
-  );
-
 const HERO_STYLES = `
 .albayt-hero-wrap {
   --navy-900: #001d4a;
@@ -487,7 +467,9 @@ const HERO_STYLES = `
   aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: 20px;
-  background: #001233;
+  background:
+    radial-gradient(65% 65% at 50% 45%, rgba(0, 82, 180, 0.5), rgba(0, 18, 51, 0.96)),
+    #001233;
   pointer-events: none;
 }
 
@@ -584,7 +566,7 @@ export default function HeroSection() {
 
   useEffect(() => {
     const startVideo = () => setLoadVideo(true);
-    const timer = window.setTimeout(startVideo, 3200);
+    const timer = window.setTimeout(startVideo, 6500);
 
     window.addEventListener("pointerdown", startVideo, { once: true, passive: true });
     window.addEventListener("scroll", startVideo, { once: true, passive: true });
@@ -772,7 +754,6 @@ export default function HeroSection() {
               <video
                 ref={videoRef}
                 className="albayt-hero-video"
-                poster={HERO_POSTER_DATA_URI}
                 src={loadVideo ? "/hero.mp4" : undefined}
                 aria-label="فيديو توضيحي لخدمات شركة لغة البيت"
                 autoPlay={loadVideo}
