@@ -200,13 +200,15 @@ async function TeamMemberContent({ params }: PageProps) {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="rounded-3xl overflow-hidden border border-[#38c6ff]/35 bg-[#001233] p-6 flex flex-col items-center justify-center gap-4">
-              <img
-                src={encodeURI(member.image)}
-                alt={member.imageAlt}
-                className="w-44 h-44 object-contain block"
-              />
-              <div className="w-full pt-3 border-t border-[#38c6ff]/20 flex items-center justify-between text-sm font-bold text-[#7fe0ff]">
+            <div className="rounded-3xl overflow-hidden border border-[#38c6ff]/35 bg-[#001233] flex flex-col">
+              <div className="relative w-full aspect-[4/3] overflow-hidden bg-[#001d4a]">
+                <img
+                  src={encodeURI(member.image)}
+                  alt={member.imageAlt}
+                  className="w-full h-full object-cover object-center block"
+                />
+              </div>
+              <div className="w-full px-5 py-3.5 border-t border-[#38c6ff]/20 flex items-center justify-between text-sm font-bold text-[#7fe0ff]">
                 <span>{member.shortTitle}</span>
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck size={18} weight="duotone" aria-hidden="true" />

@@ -76,35 +76,37 @@ export default function TeamIndexPage() {
             <Link
               key={member.slug}
               href={`/team/${encodeURI(member.slug)}`}
-              className="group bg-[#001d4a]/80 border border-[#38c6ff]/25 hover:border-[#38c6ff] rounded-3xl p-6 flex flex-col justify-between gap-5 transition"
+              className="group overflow-hidden bg-[#001d4a]/80 border border-[#38c6ff]/25 hover:border-[#38c6ff] rounded-3xl flex flex-col justify-between transition"
             >
-              <div className="space-y-4">
-                <div className="rounded-2xl bg-[#001233] border border-[#38c6ff]/20 p-4 flex items-center justify-center">
-                  <img
-                    src={encodeURI(member.image)}
-                    alt={member.imageAlt}
-                    className="w-32 h-32 object-contain block"
-                  />
-                </div>
-
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7fe0ff] bg-[#001233]/80 border border-[#38c6ff]/30 px-3 py-1 rounded-full">
-                  <MapPin size={14} weight="duotone" aria-hidden="true" />
-                  <span>{member.zone}</span>
-                </span>
-
-                <h2 className="text-xl font-extrabold text-white group-hover:text-[#38c6ff] transition">
-                  {member.shortTitle}
-                </h2>
-
-                <p className="text-sm text-[#d6ecff] leading-relaxed line-clamp-3">
-                  {member.heroLead}
-                </p>
+              <div className="w-full aspect-[4/3] overflow-hidden bg-[#001233] border-b border-[#38c6ff]/20">
+                <img
+                  src={encodeURI(member.image)}
+                  alt={member.imageAlt}
+                  className="w-full h-full object-cover object-center block group-hover:scale-105 transition-transform duration-300"
+                />
               </div>
 
-              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#7fe0ff]">
-                <span>عرض التفاصيل</span>
-                <ArrowLeft size={16} weight="bold" aria-hidden="true" />
-              </span>
+              <div className="p-6 flex flex-col justify-between flex-1 gap-5">
+                <div className="space-y-3">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7fe0ff] bg-[#001233]/80 border border-[#38c6ff]/30 px-3 py-1 rounded-full">
+                    <MapPin size={14} weight="duotone" aria-hidden="true" />
+                    <span>{member.zone}</span>
+                  </span>
+
+                  <h2 className="text-xl font-extrabold text-white group-hover:text-[#38c6ff] transition">
+                    {member.shortTitle}
+                  </h2>
+
+                  <p className="text-sm text-[#d6ecff] leading-relaxed line-clamp-3">
+                    {member.heroLead}
+                  </p>
+                </div>
+
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#7fe0ff]">
+                  <span>عرض التفاصيل</span>
+                  <ArrowLeft size={16} weight="bold" aria-hidden="true" />
+                </span>
+              </div>
             </Link>
           ))}
         </section>

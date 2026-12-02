@@ -5,6 +5,7 @@ import AboutSection from "@/components/AboutSection";
 import WorksSection from "@/components/WorksSection";
 import Testimonials from "@/components/Testimonials";
 import CompanySection from "@/components/CompanySection";
+import BranchesSection from "@/components/BranchesSection";
 import HomeBlogSection from "@/components/HomeBlogSection";
 import ContactSection from "@/components/ContactSection";
 import MapSection from "@/components/MapSection";
@@ -19,6 +20,7 @@ export default function HomePage() {
       <WorksSection />
       <Testimonials />
       <CompanySection />
+      <BranchesSection />
       <HomeBlogSection />
       <ContactSection />
       <MapSection />
