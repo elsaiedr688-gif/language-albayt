@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 import {
   ArrowUp,
   Bug,
@@ -343,8 +342,7 @@ const css = `
 }
 `;
 
-export default function Footer() {
-  const pathname = usePathname() ?? "/";
+export default function Footer({ pathname = "/" }: { pathname?: string }) {
   const ctaRef = useRef<HTMLDivElement>(null);
   const topWaRef = useRef<HTMLDivElement>(null);
   const sideWaRef = useRef<HTMLDivElement>(null);

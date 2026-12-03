@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { siteConfig } from "@/config/site";
-import SiteChrome from "@/components/SiteChrome";
+import { SiteNavbar, SiteFooter } from "@/components/SiteChrome";
+import FloatingPhoneButton from "@/components/FloatingPhoneButton";
 import "./globals.css";
 
 const SITE_URL = "https://language-albayt.com";
@@ -63,9 +63,17 @@ export default function RootLayout({
       className={`${ibmPlexArabic.variable} bg-[#001233]`}
     >
       <body className="min-h-screen bg-[#001233] text-[#FFFFFF] antialiased selection:bg-[#0052B4] selection:text-[#FFFFFF]">
-        <Suspense fallback={<div className="min-h-screen bg-[#001233]">{children}</div>}>
-          <SiteChrome>{children}</SiteChrome>
-        </Suspense>
+        <a
+          href="#main-content"
+          title="تخطي إلى المحتوى الرئيسي"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:right-4 focus:z-[1100] focus:rounded-lg focus:bg-[#0052B4] focus:px-3 focus:py-2 focus:text-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#38C6FF] button-sm"
+        >
+          تخطي إلى المحتوى الرئيسي
+        </a>
+        <SiteNavbar />
+        <div className="relative z-10 min-h-screen bg-[#001233]">{children}</div>
+        <SiteFooter />
+        <FloatingPhoneButton />
       </body>
     </html>
   );

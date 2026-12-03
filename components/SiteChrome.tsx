@@ -1,35 +1,45 @@
 "use client";
 
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import FloatingPhoneButton from "@/components/FloatingPhoneButton";
 
-export default function SiteChrome({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+/*
+ * usePathname() suspends on routes whose dynamic params are unknown at build
+ * time (Cache Components). Only the navbar and footer read it, so each gets its
+ * own small Suspense boundary. The page content ({children}) must NOT sit inside
+ * such a boundary: that made the whole page stream twice (fallback + hidden
+ * copy) and pushed LCP back by several seconds.
+ *
+ * Fallbacks render the same chrome with no active link, so there is no layout
+ * shift while the real pathname resolves.
+ */
+
+function NavbarWithPath() {
   const pathname = usePathname() ?? "/";
-  const isStudio = pathname.startsWith("/studio");
+  if (pathname.startsWith("/studio")) return null;
+  return <Navbar pathname={pathname} />;
+}
 
-  if (isStudio) {
-    return <>{children}</>;
-  }
+function FooterWithPath() {
+  const pathname = usePathname() ?? "/";
+  if (pathname.startsWith("/studio")) return null;
+  return <Footer pathname={pathname} />;
+}
 
+export function SiteNavbar() {
   return (
-    <>
-      <a
-        href="#main-content"
-        title="تخطي إلى المحتوى الرئيسي"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:right-4 focus:z-[1100] focus:rounded-lg focus:bg-[#0052B4] focus:px-3 focus:py-2 focus:text-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#38C6FF] button-sm"
-      >
-        تخطي إلى المحتوى الرئيسي
-      </a>
-      <Navbar />
-      <div className="relative z-10 min-h-screen bg-[#001233]">{children}</div>
-      <Footer />
-      <FloatingPhoneButton />
-    </>
+    <Suspense fallback={<Navbar pathname="" />}>
+      <NavbarWithPath />
+    </Suspense>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <Suspense fallback={<Footer pathname="" />}>
+      <FooterWithPath />
+    </Suspense>
   );
 }

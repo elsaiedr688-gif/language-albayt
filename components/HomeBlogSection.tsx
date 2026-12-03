@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import { client, urlFor } from "@/sanity/lib/client";
 import LatestPostsSlider, {
   type SliderPost,
@@ -21,6 +22,10 @@ function normalizeSlug(slug: string) {
 }
 
 async function getLatestSevenPosts(): Promise<SliderPost[]> {
+  "use cache";
+  // Cached so the home page is fully static (no per-request render). New posts show up within ~1h.
+  cacheLife("hours");
+
   const query = `*[_type == "post" && defined(slug.current)] | order(publishedAt desc)[0...7]{
     _id,
     title,

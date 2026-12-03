@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 
 const WHATSAPP_ACCOUNTS = [
   {
@@ -319,8 +318,7 @@ function Chevron() {
   );
 }
 
-export default function Header() {
-  const pathname = usePathname() ?? "/";
+export default function Header({ pathname = "/" }: { pathname?: string }) {
   const [open, setOpen] = useState(false); // desktop dropdown
   const [mobile, setMobile] = useState(false); // mobile drawer
   const [mSvc, setMSvc] = useState(false); // mobile services accordion
