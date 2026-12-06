@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/config/site";
 export type PrivacyIconKey =
   | "database"
   | "eye"
@@ -58,7 +59,7 @@ export type PrivacyFaqItem = {
 export const PRIVACY_CONTACT = {
   brandName: "لغة البيت",
   legalName: "شركة لغة البيت للخدمات المنزلية والمقاولات العامة",
-  siteUrl: "https://language-albayt.com",
+  siteUrl: SITE_URL,
   pagePath: "/privacy-policy",
   phoneDisplay: "055 118 4634",
   phoneE164: "+966551184634",

@@ -11,7 +11,7 @@ import { pestControlService } from "./pest-control";
 import { furnitureMovingService } from "./furniture-moving";
 import { centralGasService } from "./central-gas";
 
-export const SITE_URL = "https://language-albayt.com";
+export { SITE_URL } from "@/config/site";
 export const SERVICE_PHONE_DISPLAY = "055 118 4634";
 export const SERVICE_PHONE_E164 = "+966551184634";
 export const SERVICE_WHATSAPP_NUMBER = "966551184634";

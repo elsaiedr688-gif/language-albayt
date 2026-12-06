@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
-import { siteConfig } from "@/config/site";
+import { siteConfig, SITE_URL } from "@/config/site";
 import { SiteNavbar, SiteFooter } from "@/components/SiteChrome";
 import FloatingPhoneButton from "@/components/FloatingPhoneButton";
 import "./globals.css";
 
-const SITE_URL = "https://language-albayt.com";
 
 const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],

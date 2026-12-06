@@ -7,6 +7,10 @@ export interface ServiceItem {
   whatsappMessage: string;
 }
 
+// Canonical site origin. Must match the primary domain set in Vercel (www.language-albayt.com),
+// otherwise canonicals/sitemap point at a redirecting URL.
+export const SITE_URL = "https://www.language-albayt.com";
+
 export const siteConfig = {
   brandName: "لغة البيت",
   city: "الرياض",
@@ -20,7 +24,7 @@ export const siteConfig = {
   seo: {
     title: "لغة البيت للخدمات المنزلية بالرياض | كشف تسربات بدون تكسير مع الضمان",
     description:
-      "منظومة لغة البيت بالرياض لكشف تسربات المياه والمسابح وخطوط الحريق بأجهزة إلكترونية بدون تكسير، تمديد الغاز المركزي، العوازل المائية، ومكافحة الحشرات مع الضمان.",
+      "لغة البيت بالرياض: كشف تسربات المياه والمسابح بدون تكسير بأجهزة إلكترونية، عوازل مائية، تمديد غاز مركزي، مكافحة حشرات وتسليك مجاري مع الضمان.",
   },
   navLinks: [
     { label: "الرئيسية", href: "#hero" },

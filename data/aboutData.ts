@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/config/site";
 export type ServiceCategoryId =
   | "all"
   | "detection"
@@ -97,13 +98,13 @@ export type FaqItem = {
 export const ABOUT_CONTACT = {
   brandName: "لغة البيت",
   legalName: "شركة لغة البيت للخدمات المنزلية والمقاولات العامة",
-  siteUrl: "https://language-albayt.com",
+  siteUrl: SITE_URL,
   phoneDisplay: "055 118 4634",
   phoneE164: "+966551184634",
   whatsappNumber: "966551184634",
   logoPath: "/Logo.webp",
   servicesBase: "/our-services",
-  teamBase: "/الفريق",
+  teamBase: "/team",
   defaultWhatsAppMessage:
     "السلام عليكم، تصفحت صفحة من نحن في موقع لغة البيت وأرغب في الاستفسار وطلب معاينة فورية.",
 };

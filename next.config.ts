@@ -1,7 +1,25 @@
 import type { NextConfig } from "next";
 
+const SECURITY_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  // Only restricts framing / mixed content, so it cannot break scripts, styles,
+  // maps or the Sanity studio.
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'self'; upgrade-insecure-requests",
+  },
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // Always put <title>, description, canonical and OG tags in <head> (never stream
+  // them into <body>), so every crawler, not only Google's, reads them.
+  htmlLimitedBots: /.*/,
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+  },
   experimental: {
     inlineCss: true,
   },
