@@ -38,9 +38,6 @@ export const metadata: Metadata = {
     siteName: siteConfig.brandName,
     images: [OG_IMAGE],
   },
-  icons: {
-    icon: siteConfig.logoPath,
-  },
 };
 
 export default function RootLayout({
