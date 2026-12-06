@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useInView } from "@/components/useInView";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -393,14 +394,17 @@ const BRANCHES_SECTION_CSS = `
 export default function BranchesSection() {
   const [activeIndex, setActiveIndex] = useState<number>(2);
   const [paused, setPaused] = useState<boolean>(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  // Only rotate while the section is on screen.
+  const visible = useInView(sectionRef);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || !visible) return;
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % BRANCH_ITEMS.length);
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, [paused, visible]);
 
   const current = BRANCH_ITEMS[activeIndex] ?? BRANCH_ITEMS[0];
   const whatsappUrl = buildServiceWhatsAppUrl(
@@ -409,6 +413,7 @@ export default function BranchesSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="branches"
       className="brs"
       dir="rtl"

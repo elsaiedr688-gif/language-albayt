@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { Baloo_Bhaijaan_2, Tajawal } from "next/font/google";
+import { useInView } from "@/components/useInView";
 
 const display = Baloo_Bhaijaan_2({
   subsets: ["arabic", "latin"],
@@ -141,10 +142,12 @@ const css = `
 function Card({
   w,
   hidden,
+  load,
   onOpen,
 }: {
   w: (typeof WORKS)[number];
   hidden: boolean;
+  load: boolean;
   onOpen: (el: HTMLElement) => void;
 }) {
   const onEnter = (e: PointerEvent<HTMLButtonElement>) => {
@@ -170,7 +173,17 @@ function Card({
       onPointerEnter={onEnter}
       onPointerLeave={onLeave}
     >
-      <video className="wk-vid" src={`${src(w.file)}#t=0.1`} muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} />
+      {/* No request at all until the section is close to the viewport (the files are 12–54 MB). */}
+      <video
+        className="wk-vid"
+        src={load ? `${src(w.file)}#t=0.1` : undefined}
+        muted
+        loop
+        playsInline
+        preload={load ? "metadata" : "none"}
+        aria-hidden="true"
+        tabIndex={-1}
+      />
       <span className="wk-play" aria-hidden="true">
         <svg viewBox="0 0 24 24">
           <path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.500a1 1 0 0 0 0-1.800l-12-7.500A1 1 0 0 0 7 4.500z" />
@@ -185,6 +198,7 @@ export default function Works() {
   const [openIdx, setOpenIdx] = useState<number | null>(null);
   const [inView, setInView] = useState(true);
   const sectionRef = useRef<HTMLElement>(null);
+  const loadVideos = useInView(sectionRef, { rootMargin: "300px", once: true });
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
@@ -272,12 +286,12 @@ export default function Works() {
           <div className="wk-track" style={{ "--n": WORKS.length } as CSSProperties}>
             <div className="wk-set">
               {WORKS.map((w, i) => (
-                <Card key={w.file} w={w} hidden={false} onOpen={(el) => open(i, el)} />
+                <Card key={w.file} w={w} hidden={false} load={loadVideos} onOpen={(el) => open(i, el)} />
               ))}
             </div>
             <div className="wk-set" aria-hidden="true">
               {WORKS.map((w, i) => (
-                <Card key={`${w.file}-copy`} w={w} hidden onOpen={(el) => open(i, el)} />
+                <Card key={`${w.file}-copy`} w={w} hidden load={loadVideos} onOpen={(el) => open(i, el)} />
               ))}
             </div>
           </div>

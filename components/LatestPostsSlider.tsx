@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useInView } from "@/components/useInView";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -29,6 +30,8 @@ const AUTOPLAY_MS = 3800;
 export default function LatestPostsSlider({ posts }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
+  // Autoplay reads layout (offsetWidth/scrollWidth), so only run it on screen.
+  const visible = useInView(trackRef);
 
   const scrollStep = (direction: "next" | "prev") => {
     const el = trackRef.current;
@@ -58,7 +61,7 @@ export default function LatestPostsSlider({ posts }: Props) {
   };
 
   useEffect(() => {
-    if (paused || posts.length <= 1) return;
+    if (paused || !visible || posts.length <= 1) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const timer = window.setInterval(() => {
@@ -66,7 +69,7 @@ export default function LatestPostsSlider({ posts }: Props) {
     }, AUTOPLAY_MS);
 
     return () => window.clearInterval(timer);
-  }, [paused, posts.length]);
+  }, [paused, visible, posts.length]);
 
   if (posts.length === 0) return null;
 

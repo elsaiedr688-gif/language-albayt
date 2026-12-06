@@ -9,6 +9,7 @@ import {
   type ReactElement,
 } from "react";
 import Link from "next/link";
+import { useInView } from "@/components/useInView";
 import { ArrowLeft, WhatsappLogo, X } from "@phosphor-icons/react";
 
 const TEAM_BASE = "/team";
@@ -295,18 +296,19 @@ export default function Team() {
   const waBoxRef = useRef<HTMLDivElement>(null);
   const raf = useRef(0);
   const lastPointer = useRef("mouse");
+  const visible = useInView(cardRef);
 
   const m = TEAM[active];
 
   useEffect(() => {
-    if (paused || waOpen) return;
+    if (paused || waOpen || !visible) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = window.setTimeout(
       () => setActive((a) => (a + 1) % TEAM.length),
       AUTOPLAY_MS
     );
     return () => window.clearTimeout(t);
-  }, [active, paused, waOpen]);
+  }, [active, paused, waOpen, visible]);
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 

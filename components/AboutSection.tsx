@@ -8,6 +8,7 @@ import {
   type PointerEvent,
 } from "react";
 import Image from "next/image";
+import { useInView } from "@/components/useInView";
 import { Baloo_Bhaijaan_2, Tajawal } from "next/font/google";
 import {
   Buildings,
@@ -617,23 +618,39 @@ const ABOUT_STYLES = `
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.55rem;
-  margin-top: 1.35rem;
+  gap: 0.25rem;
+  margin-top: 1.1rem;
 }
 
+/* The button is a 24px touch target (WCAG 2.5.8); the visible dot is drawn
+   by ::before at the same 12px size as before. */
 .albayt-ab3d-dot {
-  width: 12px;
-  height: 12px;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.albayt-ab3d-dot::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
   border-radius: 999px;
   border: 1px solid rgba(127, 224, 255, 0.45);
   background: rgba(255, 255, 255, 0.22);
-  cursor: pointer;
-  padding: 0;
-  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 
 .albayt-ab3d-dot[data-active="true"] {
-  width: 36px;
+  width: 48px;
+}
+
+.albayt-ab3d-dot[data-active="true"]::before {
   background: linear-gradient(90deg, #38c6ff, #00a8f3);
   border-color: #ffffff;
   box-shadow: 0 0 14px rgba(0, 168, 243, 0.7);
@@ -706,20 +723,21 @@ export default function AboutSection() {
   const [failed, setFailed] = useState<Record<string, boolean>>({});
   const cardRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef(0);
+  const visible = useInView(cardRef);
 
   const slide = SLIDES[active];
   const SlideIcon = slide.Icon;
   const showImage = Boolean(slide.img) && !failed[slide.id];
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || !visible) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setTimeout(
       () => setActive((prev) => (prev + 1) % SLIDES.length),
       AUTOPLAY_MS
     );
     return () => window.clearTimeout(timer);
-  }, [active, paused]);
+  }, [active, paused, visible]);
 
   useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
 
