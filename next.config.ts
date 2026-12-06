@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
   },
   images: {
     formats: ["image/avif", "image/webp"],
+    // No 2048/3840 variants: no image on the site is shown that large.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     minimumCacheTTL: 31536000,
     remotePatterns: [
       {

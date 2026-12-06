@@ -221,6 +221,7 @@ async function BranchContent({ params }: PageProps) {
               <img
                 src={encodeURI(branch.image)}
                 alt={branch.imageAlt}
+                title={branch.imageAlt}
                 width={1376}
                 height={768}
                 className="w-full aspect-[16/11] object-cover block"

@@ -179,6 +179,7 @@ async function BlogListContent() {
                       <img
                         src={imageUrl}
                         alt={post.mainImage?.alt || post.title}
+                        title={post.mainImage?.alt || post.title}
                         width={720}
                         height={450}
                         loading="lazy"

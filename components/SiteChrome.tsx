@@ -1,45 +1,64 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 /*
- * usePathname() suspends on routes whose dynamic params are unknown at build
- * time (Cache Components). Only the navbar and footer read it, so each gets its
- * own small Suspense boundary. The page content ({children}) must NOT sit inside
- * such a boundary: that made the whole page stream twice (fallback + hidden
- * copy) and pushed LCP back by several seconds.
+ * usePathname() suspends on routes whose params are only known at request time
+ * (Cache Components). If the navbar/footer called it directly, React would put
+ * each of them in the HTML twice (fallback + streamed copy), duplicating their
+ * headings and links for crawlers.
  *
- * Fallbacks render the same chrome with no active link, so there is no layout
- * shift while the real pathname resolves.
+ * Instead, one tiny <PathnameSync/> (renders nothing) reads the pathname inside
+ * its own Suspense and publishes it to a store. The navbar and footer render
+ * once, server-side with no active link, and pick up the active link after
+ * hydration and on every client navigation.
  */
 
-function NavbarWithPath() {
-  const pathname = usePathname() ?? "/";
-  if (pathname.startsWith("/studio")) return null;
-  return <Navbar pathname={pathname} />;
+let currentPath = "";
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
 
-function FooterWithPath() {
+function useCurrentPath() {
+  return useSyncExternalStore(
+    subscribe,
+    () => currentPath,
+    () => ""
+  );
+}
+
+function PathnameSync() {
   const pathname = usePathname() ?? "/";
-  if (pathname.startsWith("/studio")) return null;
-  return <Footer pathname={pathname} />;
+  useEffect(() => {
+    if (pathname !== currentPath) {
+      currentPath = pathname;
+      listeners.forEach((listener) => listener());
+    }
+  }, [pathname]);
+  return null;
 }
 
 export function SiteNavbar() {
+  const pathname = useCurrentPath();
   return (
-    <Suspense fallback={<Navbar pathname="" />}>
-      <NavbarWithPath />
-    </Suspense>
+    <>
+      {/* Always mounted, so the path keeps updating even while hidden on /studio. */}
+      <Suspense fallback={null}>
+        <PathnameSync />
+      </Suspense>
+      {!pathname.startsWith("/studio") && <Navbar pathname={pathname} />}
+    </>
   );
 }
 
 export function SiteFooter() {
-  return (
-    <Suspense fallback={<Footer pathname="" />}>
-      <FooterWithPath />
-    </Suspense>
-  );
+  const pathname = useCurrentPath();
+  if (pathname.startsWith("/studio")) return null;
+  return <Footer pathname={pathname} />;
 }

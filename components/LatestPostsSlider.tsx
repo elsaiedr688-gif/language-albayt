@@ -162,6 +162,7 @@ export default function LatestPostsSlider({ posts }: Props) {
                     <img
                       src={post.imageUrl}
                       alt={post.imageAlt}
+                      title={post.imageAlt}
                       width={720}
                       height={450}
                       loading="lazy"

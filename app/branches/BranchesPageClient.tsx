@@ -575,6 +575,7 @@ export default function BranchesPage() {
                     <img
                       src={encodeURI(item.image)}
                       alt={item.label}
+                      title={item.label}
                       width={44}
                       height={44}
                       className="brp-tab-thumb"
@@ -593,6 +594,7 @@ export default function BranchesPage() {
               <img
                 src={encodeURI(current.image)}
                 alt={current.imageAlt}
+                title={current.imageAlt}
                 width={1376}
                 height={768}
                 className="brp-panel-img"

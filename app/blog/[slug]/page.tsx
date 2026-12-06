@@ -149,6 +149,63 @@ export async function generateMetadata({
   };
 }
 
+/*
+ * The page title is the only <h1>. Headings written inside a post (HTML or the
+ * visual editor) are remapped so they start at <h2> and never skip a level:
+ * levels are first ranked (h1/h3/h4 -> h2/h3/h4), then, in document order, a
+ * heading may go at most one level deeper than the one before it.
+ */
+function sequentialLevels(levels: number[]): number[] {
+  const distinct = [...new Set(levels)].sort((a, b) => a - b);
+  const rank = new Map(distinct.map((level, i) => [level, Math.min(2 + i, 6)]));
+  let prev = 1; // the page <h1>
+  return levels.map((level) => {
+    const next = Math.min(rank.get(level) ?? level, prev + 1);
+    prev = next;
+    return next;
+  });
+}
+
+// Give images in pasted HTML a title (copied from alt) when they have none.
+function addImageTitles(html: string): string {
+  return html.replace(/<img\b[^>]*>/gi, (tag) => {
+    if (/\stitle=/i.test(tag)) return tag;
+    const alt = tag.match(/\salt="([^"]*)"/i)?.[1];
+    return alt ? tag.replace(/<img\b/i, `<img title="${alt}"`) : tag;
+  });
+}
+
+function normalizeHtmlHeadings(html: string): string {
+  html = addImageTitles(html);
+  const levels = [...html.matchAll(/<h([1-6])\b/gi)].map((m) => Number(m[1]));
+  if (levels.length === 0) return html;
+  const mapped = sequentialLevels(levels);
+  // Headings never nest, so each closing tag belongs to the last opened heading.
+  let index = -1;
+  return html.replace(/<(\/?)h([1-6])\b/gi, (_, slash: string) => {
+    if (!slash) index += 1;
+    return `<${slash}h${mapped[Math.max(index, 0)]}`;
+  });
+}
+
+function normalizeBodyHeadings(body: unknown[]): unknown[] {
+  const isHeading = (style: unknown) =>
+    typeof style === "string" && /^h[1-6]$/.test(style);
+  const levels = body
+    .map((block) => (block as { style?: unknown }).style)
+    .filter(isHeading)
+    .map((style) => Number((style as string).slice(1)));
+  if (levels.length === 0) return body;
+  const mapped = sequentialLevels(levels);
+  let index = -1;
+  return body.map((block) => {
+    const style = (block as { style?: unknown }).style;
+    if (!isHeading(style)) return block;
+    index += 1;
+    return { ...(block as object), style: `h${mapped[index]}` };
+  });
+}
+
 const portableComponents: PortableTextComponents = {
   block: {
     h2: ({ children }) => (
@@ -163,6 +220,12 @@ const portableComponents: PortableTextComponents = {
     ),
     h4: ({ children }) => (
       <h4 className="text-lg font-bold text-[#d6ecff] mt-5 mb-2">{children}</h4>
+    ),
+    h5: ({ children }) => (
+      <h5 className="text-base font-bold text-[#d6ecff] mt-4 mb-2">{children}</h5>
+    ),
+    h6: ({ children }) => (
+      <h6 className="text-base font-bold text-[#d6ecff] mt-4 mb-2">{children}</h6>
     ),
     normal: ({ children }) => (
       <p className="text-[#e6f4ff] leading-9 text-base sm:text-lg mb-4">
@@ -211,6 +274,7 @@ const portableComponents: PortableTextComponents = {
           <img
             src={urlFor(value).width(1000).url()}
             alt={value.alt || "صورة داخل المقال"}
+            title={value.alt || "صورة داخل المقال"}
             width={1000}
             height={scaledHeight(value.asset?._ref, 1000)}
             loading="lazy"
@@ -322,6 +386,7 @@ async function BlogPostContent({ params }: PageProps) {
                 <img
                   src={featuredUrl}
                   alt={post.mainImage?.alt || post.title}
+                  title={post.mainImage?.alt || post.title}
                   width={1200}
                   height={700}
                   fetchPriority="high"
@@ -335,11 +400,13 @@ async function BlogPostContent({ params }: PageProps) {
               {post.contentMode === "html" && post.htmlContent ? (
                 <div
                   className="space-y-4 text-[#e6f4ff] leading-9 [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:text-[#7fe0ff] [&_h2]:mt-7 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-white [&_h3]:mt-5 [&_ul]:list-disc [&_ul]:pr-6 [&_ol]:list-decimal [&_ol]:pr-6 [&_a]:text-[#38c6ff] [&_a]:underline [&_img]:rounded-2xl [&_img]:my-4"
-                  dangerouslySetInnerHTML={{ __html: post.htmlContent }}
+                  dangerouslySetInnerHTML={{ __html: normalizeHtmlHeadings(post.htmlContent) }}
                 />
               ) : post.body ? (
                 <PortableText
-                  value={post.body as Parameters<typeof PortableText>[0]["value"]}
+                  value={
+                    normalizeBodyHeadings(post.body) as Parameters<typeof PortableText>[0]["value"]
+                  }
                   components={portableComponents}
                 />
               ) : null}
@@ -369,10 +436,11 @@ async function BlogPostContent({ params }: PageProps) {
           {/* الشريط الجانبي: أحدث 5 مقالات بالصورة البارزة */}
           <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-28">
             <div className="bg-[#001d4a]/85 border border-[#38c6ff]/30 rounded-3xl p-5 space-y-4">
-              <h2 className="text-xl font-extrabold text-[#7fe0ff] flex items-center gap-2">
+              {/* Widget label, not a content heading (it repeats on every post). */}
+              <p className="text-xl font-extrabold text-[#7fe0ff] flex items-center gap-2">
                 <Newspaper size={22} weight="duotone" aria-hidden="true" />
                 <span>أحدث 5 مقالات</span>
-              </h2>
+              </p>
 
               <div className="space-y-3">
                 {latestPosts.map((item) => {
@@ -388,6 +456,7 @@ async function BlogPostContent({ params }: PageProps) {
                       <img
                         src={thumb}
                         alt={item.mainImage?.alt || item.title}
+                        title={item.mainImage?.alt || item.title}
                         width={220}
                         height={150}
                         loading="lazy"
@@ -427,6 +496,7 @@ async function BlogPostContent({ params }: PageProps) {
                       <img
                         src={cardImg}
                         alt={item.mainImage?.alt || item.title}
+                        title={item.mainImage?.alt || item.title}
                         width={480}
                         height={300}
                         loading="lazy"

@@ -204,6 +204,7 @@ async function TeamMemberContent({ params }: PageProps) {
                 <img
                   src={encodeURI(member.image)}
                   alt={member.imageAlt}
+                  title={member.imageAlt}
                   width={1024}
                   height={764}
                   className="w-full h-full object-cover object-center block"

@@ -462,6 +462,7 @@ export default function BranchesSection() {
                   <img
                     src={item.image}
                     alt={item.label}
+                    title={item.label}
                     width={44}
                     height={44}
                     loading="lazy"
@@ -482,6 +483,7 @@ export default function BranchesSection() {
             <img
               src={current.image}
               alt={current.imageAlt}
+              title={current.imageAlt}
               width={1376}
               height={768}
               loading="lazy"
