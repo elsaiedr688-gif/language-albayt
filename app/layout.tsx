@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
-import { siteConfig, SITE_URL } from "@/config/site";
+import { siteConfig, SITE_URL, OG_IMAGE } from "@/config/site";
 import { SiteNavbar, SiteFooter } from "@/components/SiteChrome";
 import FloatingPhoneButton from "@/components/FloatingPhoneButton";
 import "./globals.css";
@@ -36,14 +36,7 @@ export const metadata: Metadata = {
     locale: "ar_SA",
     type: "website",
     siteName: siteConfig.brandName,
-    images: [
-      {
-        url: siteConfig.logoPath,
-        width: 1536,
-        height: 1024,
-        alt: siteConfig.brandName,
-      },
-    ],
+    images: [OG_IMAGE],
   },
   icons: {
     icon: siteConfig.logoPath,

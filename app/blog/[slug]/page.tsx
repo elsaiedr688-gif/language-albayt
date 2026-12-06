@@ -1,7 +1,7 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cacheLife } from "next/cache";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import {
   ArrowLeft,
@@ -40,11 +40,20 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
+// Sanity asset refs encode the original size: "image-<id>-843x468-png".
+function scaledHeight(ref: string | undefined, width: number) {
+  const m = ref?.match(/-(\d+)x(\d+)-[a-z]+$/);
+  return m ? Math.round((width * Number(m[2])) / Number(m[1])) : Math.round((width * 9) / 16);
+}
+
 function normalizeSlug(slug: string) {
   return decodeURIComponent(slug).replace(/^\/?المقالات\//, "").trim();
 }
 
 async function getPostBySlug(rawSlug: string): Promise<PostItem | null> {
+  "use cache";
+  cacheLife("hours");
+
   const clean = normalizeSlug(rawSlug);
   const withPrefix = `المقالات/${clean}`;
   const withLeadingSlash = `/المقالات/${clean}`;
@@ -72,6 +81,9 @@ async function getPostBySlug(rawSlug: string): Promise<PostItem | null> {
 }
 
 async function getLatestFivePosts(excludeId?: string): Promise<PostItem[]> {
+  "use cache";
+  cacheLife("hours");
+
   const query = `*[_type == "post" && _id != $excludeId] | order(publishedAt desc)[0...5]{
     _id,
     title,
@@ -81,6 +93,23 @@ async function getLatestFivePosts(excludeId?: string): Promise<PostItem[]> {
     mainImage
   }`;
   return client.fetch(query, { excludeId: excludeId || "" });
+}
+
+// Prerender every published post at build time. Posts published later are
+// rendered on their first visit and then cached.
+export async function generateStaticParams() {
+  "use cache";
+  cacheLife("hours");
+
+  const slugs: string[] = await client.fetch(
+    `*[_type == "post" && defined(slug.current) && !(_id in path("drafts.**"))].slug.current`
+  );
+  const params = (slugs || [])
+    .map((slug) => normalizeSlug(slug))
+    .filter(Boolean)
+    .map((slug) => ({ slug }));
+  // Cache Components requires at least one param.
+  return params.length > 0 ? params : [{ slug: "placeholder" }];
 }
 
 export async function generateMetadata({
@@ -182,6 +211,10 @@ const portableComponents: PortableTextComponents = {
           <img
             src={urlFor(value).width(1000).url()}
             alt={value.alt || "صورة داخل المقال"}
+            width={1000}
+            height={scaledHeight(value.asset?._ref, 1000)}
+            loading="lazy"
+            decoding="async"
             className="w-full h-auto block"
           />
         </figure>
@@ -289,6 +322,9 @@ async function BlogPostContent({ params }: PageProps) {
                 <img
                   src={featuredUrl}
                   alt={post.mainImage?.alt || post.title}
+                  width={1200}
+                  height={700}
+                  fetchPriority="high"
                   className="w-full aspect-[16/9] object-cover block"
                 />
               </div>
@@ -352,6 +388,10 @@ async function BlogPostContent({ params }: PageProps) {
                       <img
                         src={thumb}
                         alt={item.mainImage?.alt || item.title}
+                        width={220}
+                        height={150}
+                        loading="lazy"
+                        decoding="async"
                         className="w-20 h-16 rounded-xl object-cover shrink-0 bg-[#001233]"
                       />
                       <span className="text-sm font-bold text-[#eff8ff] group-hover:text-[#7fe0ff] line-clamp-2 leading-snug">
@@ -387,6 +427,10 @@ async function BlogPostContent({ params }: PageProps) {
                       <img
                         src={cardImg}
                         alt={item.mainImage?.alt || item.title}
+                        width={480}
+                        height={300}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full aspect-[16/10] object-cover block bg-[#001233]"
                       />
                       <div className="p-4">
@@ -410,19 +454,8 @@ async function BlogPostContent({ params }: PageProps) {
   );
 }
 
+// No Suspense here: params are known at build time (generateStaticParams), so the
+// page is prerendered with its content in document order (before the footer).
 export default function BlogPostPage({ params }: PageProps) {
-  return (
-    <Suspense
-      fallback={
-        <main
-          id="main-content"
-          dir="rtl"
-          lang="ar"
-          className="min-h-screen bg-[#001233] text-white"
-        />
-      }
-    >
-      <BlogPostContent params={params} />
-    </Suspense>
-  );
+  return <BlogPostContent params={params} />;
 }

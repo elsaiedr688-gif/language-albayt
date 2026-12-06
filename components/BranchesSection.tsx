@@ -482,6 +482,8 @@ export default function BranchesSection() {
             <img
               src={current.image}
               alt={current.imageAlt}
+              width={1376}
+              height={768}
               loading="lazy"
               decoding="async"
               className="brs-panel-img"

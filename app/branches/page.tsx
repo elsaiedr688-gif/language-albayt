@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, siteConfig } from "@/config/site";
 import BranchesPageClient from "./BranchesPageClient";
 
 const TITLE = "فروع لغة البيت | خدماتنا في الرياض وجازان";
@@ -13,13 +14,16 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: "/branches",
+    siteName: siteConfig.brandName,
     locale: "ar_SA",
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
+    images: [OG_IMAGE.url],
   },
 };
 

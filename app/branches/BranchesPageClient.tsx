@@ -593,6 +593,8 @@ export default function BranchesPage() {
               <img
                 src={encodeURI(current.image)}
                 alt={current.imageAlt}
+                width={1376}
+                height={768}
                 className="brp-panel-img"
               />
               <div className="brp-panel-body">

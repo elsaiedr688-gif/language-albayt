@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ServicePageClient from "@/components/ServicePageClient";
@@ -188,21 +187,8 @@ async function ServiceContent({ params }: PageProps) {
   );
 }
 
-function ServiceFallback() {
-  return (
-    <main
-      id="main-content"
-      dir="rtl"
-      lang="ar"
-      className="min-h-screen bg-[#001233] text-white"
-    />
-  );
-}
-
+// No Suspense here: params are known at build time (generateStaticParams), so the
+// page is prerendered with its content in document order (before the footer).
 export default function ServiceDetailPage({ params }: PageProps) {
-  return (
-    <Suspense fallback={<ServiceFallback />}>
-      <ServiceContent params={params} />
-    </Suspense>
-  );
+  return <ServiceContent params={params} />;
 }

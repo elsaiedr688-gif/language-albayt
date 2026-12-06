@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -222,6 +221,8 @@ async function BranchContent({ params }: PageProps) {
               <img
                 src={encodeURI(branch.image)}
                 alt={branch.imageAlt}
+                width={1376}
+                height={768}
                 className="w-full aspect-[16/11] object-cover block"
               />
               <div className="p-4 flex items-center justify-between text-sm font-bold text-[#7fe0ff] bg-[#041b47]">
@@ -324,19 +325,8 @@ async function BranchContent({ params }: PageProps) {
   );
 }
 
+// No Suspense here: params are known at build time (generateStaticParams), so the
+// page is prerendered with its content in document order (before the footer).
 export default function BranchDetailPage({ params }: PageProps) {
-  return (
-    <Suspense
-      fallback={
-        <main
-          id="main-content"
-          dir="rtl"
-          lang="ar"
-          className="min-h-screen bg-[#001233] text-white"
-        />
-      }
-    >
-      <BranchContent params={params} />
-    </Suspense>
-  );
+  return <BranchContent params={params} />;
 }

@@ -1,6 +1,6 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import {
   ArrowLeft,
   CalendarBlank,
@@ -10,6 +10,7 @@ import {
   WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
 import { client, urlFor } from "@/sanity/lib/client";
+import { OG_IMAGE } from "@/config/site";
 import {
   SERVICE_PHONE_DISPLAY,
   SERVICE_PHONE_E164,
@@ -32,7 +33,7 @@ type BlogPostSummary = {
 export const metadata: Metadata = {
   title: "المقالات والمدونة | شركة لغة البيت للخدمات المنزلية",
   description:
-    "أحدث المقالات والنصائح الفنية من شركة لغة البيت حول كشف تسربات المياه بدون تكسير، العوازل المائية، تنظيف الخزانات، تسليك المجاري، ومكافحة الحشرات في الرياض والدمام.",
+    "مقالات ونصائح لغة البيت عن كشف تسربات المياه بدون تكسير، العوازل المائية، تنظيف الخزانات، تسليك المجاري ومكافحة الحشرات في الرياض والدمام.",
   alternates: {
     canonical: `${SITE_URL}/blog`,
   },
@@ -44,6 +45,13 @@ export const metadata: Metadata = {
     siteName: "لغة البيت",
     locale: "ar_SA",
     type: "website",
+    images: [OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "المقالات والمدونة | لغة البيت",
+    description: "دليلك الشامل للحفاظ على منزلك من تسربات المياه والرطوبة ومشاكل الصيانة مع خبراء لغة البيت.",
+    images: [OG_IMAGE.url],
   },
 };
 
@@ -52,6 +60,9 @@ function normalizeSlug(slug: string) {
 }
 
 async function getAllPosts(): Promise<BlogPostSummary[]> {
+  "use cache";
+  cacheLife("hours");
+
   const query = `*[_type == "post" && defined(slug.current)] | order(publishedAt desc){
     _id,
     title,
@@ -168,6 +179,10 @@ async function BlogListContent() {
                       <img
                         src={imageUrl}
                         alt={post.mainImage?.alt || post.title}
+                        width={720}
+                        height={450}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition duration-500 block"
                       />
                     </div>
@@ -216,18 +231,5 @@ async function BlogListContent() {
 }
 
 export default function BlogIndexPage() {
-  return (
-    <Suspense
-      fallback={
-        <main
-          id="main-content"
-          dir="rtl"
-          lang="ar"
-          className="min-h-screen bg-[#001233] text-white"
-        />
-      }
-    >
-      <BlogListContent />
-    </Suspense>
-  );
+  return <BlogListContent />;
 }

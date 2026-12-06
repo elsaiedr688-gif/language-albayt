@@ -9,6 +9,7 @@ import {
 import { SITE_URL } from "@/data/services";
 import { getAllTeamSlugs, getTeamMemberBySlug } from "@/data/team";
 import type { TeamMemberData } from "@/data/team/types";
+import { OG_IMAGE } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "فريق العمل ومندوبو المناطق | لغة البيت",
@@ -25,6 +26,13 @@ export const metadata: Metadata = {
     siteName: "لغة البيت",
     locale: "ar_SA",
     type: "website",
+    images: [OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "فريق العمل ومندوبو المناطق | لغة البيت",
+    description: "تعرّف على فرق العمل الفنية ومندوبي شركة لغة البيت المعتمدين في مختلف أحياء ومناطق الرياض.",
+    images: [OG_IMAGE.url],
   },
 };
 
@@ -82,6 +90,10 @@ export default function TeamIndexPage() {
                 <img
                   src={encodeURI(member.image)}
                   alt={member.imageAlt}
+                  width={1024}
+                  height={764}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover object-center block group-hover:scale-105 transition-transform duration-300"
                 />
               </div>

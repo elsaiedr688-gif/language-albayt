@@ -149,8 +149,8 @@ function ServiceCard({
           src={imgSrc(s.img)}
           alt={`${s.t} في الرياض - لغة البيت`}
           title={`${s.t} - ${s.d}`}
-          width={0}
-          height={0}
+          width={896}
+          height={1200}
           sizes="(max-width: 700px) 250px, 320px"
         />
       </span>

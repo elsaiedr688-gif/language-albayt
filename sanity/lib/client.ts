@@ -16,6 +16,11 @@ export const client = createClient({
 
 const builder = imageUrlBuilder(client);
 
+// auto("format") serves WebP/AVIF instead of the original PNG and quality(75)
+// keeps photos small (the raw PNGs were 0.3–2.4 MB each).
 export function urlFor(source: unknown) {
-  return builder.image(source as Parameters<typeof builder.image>[0]);
+  return builder
+    .image(source as Parameters<typeof builder.image>[0])
+    .auto("format")
+    .quality(75);
 }

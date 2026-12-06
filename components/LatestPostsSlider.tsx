@@ -162,7 +162,10 @@ export default function LatestPostsSlider({ posts }: Props) {
                     <img
                       src={post.imageUrl}
                       alt={post.imageAlt}
+                      width={720}
+                      height={450}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover block group-hover:scale-105 transition duration-500"
                     />
                   </div>

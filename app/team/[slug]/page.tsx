@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -205,6 +204,8 @@ async function TeamMemberContent({ params }: PageProps) {
                 <img
                   src={encodeURI(member.image)}
                   alt={member.imageAlt}
+                  width={1024}
+                  height={764}
                   className="w-full h-full object-cover object-center block"
                 />
               </div>
@@ -308,19 +309,8 @@ async function TeamMemberContent({ params }: PageProps) {
   );
 }
 
+// No Suspense here: params are known at build time (generateStaticParams), so the
+// page is prerendered with its content in document order (before the footer).
 export default function TeamMemberPage({ params }: PageProps) {
-  return (
-    <Suspense
-      fallback={
-        <main
-          id="main-content"
-          dir="rtl"
-          lang="ar"
-          className="min-h-screen bg-[#001233] text-white"
-        />
-      }
-    >
-      <TeamMemberContent params={params} />
-    </Suspense>
-  );
+  return <TeamMemberContent params={params} />;
 }

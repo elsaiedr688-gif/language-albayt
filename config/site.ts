@@ -11,6 +11,15 @@ export interface ServiceItem {
 // otherwise canonicals/sitemap point at a redirecting URL.
 export const SITE_URL = "https://www.language-albayt.com";
 
+// Default share image. Pages that set their own `openGraph` replace the layout's
+// entirely, so they must include this explicitly.
+export const OG_IMAGE = {
+  url: "/images/logo.png",
+  width: 1536,
+  height: 1024,
+  alt: "لغة البيت",
+};
+
 export const siteConfig = {
   brandName: "لغة البيت",
   city: "الرياض",
