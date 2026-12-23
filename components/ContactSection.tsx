@@ -29,7 +29,7 @@ const body = Tajawal({
 const WA_NUMBER = "966551184634";
 const PHONE_E164 = "+966551184634";
 const PHONE_LABEL = "055 118 4634";
-const SERVICE_AREA = "الرياض وما حولها، نصل إليك في موقعك";
+const SERVICE_AREA = "الرياض وجازان والدمام، نصل إليك في موقعك";
 const EMAIL = ""; // e.g. "info@language-albayt.com" — leave empty to hide the email row
 
 const socials = [

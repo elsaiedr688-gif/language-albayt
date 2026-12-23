@@ -51,6 +51,7 @@ export function buildHomeJsonLd() {
         areaServed: [
           { "@type": "City", name: "الرياض" },
           { "@type": "City", name: "جازان" },
+          { "@type": "City", name: "الدمام" },
         ],
         parentOrganization: { "@id": organizationId },
       },

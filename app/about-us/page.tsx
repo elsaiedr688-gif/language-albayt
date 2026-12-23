@@ -68,6 +68,7 @@ function buildAboutJsonLd() {
         telephone: ABOUT_CONTACT.phoneE164,
         areaServed: [
           { "@type": "City", name: "الرياض" },
+          { "@type": "City", name: "جازان" },
           { "@type": "City", name: "الدمام" },
           { "@type": "AdministrativeArea", name: "المنطقة الشرقية" },
           { "@type": "Country", name: "المملكة العربية السعودية" },

@@ -11,9 +11,9 @@ import {
 } from "@phosphor-icons/react";
 
 // The team works at the customer's site and has no public office, so the map shows
-// the city instead of a pin or directions.
+// the country instead of a pin or directions.
 const EMBED_SRC =
-  "https://www.google.com/maps?q=%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6&z=10&hl=ar&output=embed";
+  "https://www.google.com/maps?q=%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9&z=5&hl=ar&output=embed";
 
 const WHATSAPP_ACCOUNTS = [
   {
@@ -209,7 +209,7 @@ export default function MapSection() {
           <h2 id="mp-title" className="mp-h2">مناطق خدمتنا</h2>
           <div className="mp-bar" aria-hidden="true" />
           <p className="mp-sub">
-            فريقنا يصل إليك في موقعك داخل جميع أحياء الرياض. أرسل لنا موقعك عبر واتساب لتحديد موعد المعاينة.
+            فرقنا تصل إليك في الرياض وجازان والدمام. أرسل لنا موقعك عبر واتساب لتحديد موعد المعاينة.
           </p>
         </header>
 
@@ -225,7 +225,7 @@ export default function MapSection() {
               {shouldLoadMap ? (
                 <iframe
                   src={EMBED_SRC}
-                  title="خريطة منطقة خدمة لغة البيت في الرياض"
+                  title="خريطة مناطق خدمة لغة البيت: الرياض وجازان والدمام"
                   loading="lazy"
                   allowFullScreen
                   referrerPolicy="strict-origin-when-cross-origin"
@@ -257,7 +257,7 @@ export default function MapSection() {
               <MapPin size={30} weight="fill" />
             </span>
             <h3>لغة البيت</h3>
-            <p>نخدمك في موقعك بمدينة الرياض وما حولها</p>
+            <p>نخدمك في موقعك: الرياض، جازان، الدمام</p>
 
             <ul className="mp-meta">
               <li>
