@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties, type FormEvent } from "react";
+import { WORK_HOURS } from "@/data/workHours";
 import { Baloo_Bhaijaan_2, Tajawal } from "next/font/google";
 import {
   Clock,
@@ -29,7 +30,6 @@ const WA_NUMBER = "966551184634";
 const PHONE_E164 = "+966551184634";
 const PHONE_LABEL = "055 118 4634";
 const ADDRESS = "شارع الوشم، الرياض، المملكة العربية السعودية";
-const WORK_HOURS = "من الساعة 8 ص إلى 6 م";
 const EMAIL = ""; // e.g. "info@language-albayt.com" — leave empty to hide the email row
 
 const socials = [

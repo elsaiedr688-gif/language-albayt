@@ -1,4 +1,5 @@
 import { SITE_URL, siteConfig } from "@/config/site";
+import { OPENING_HOURS_JSON_LD } from "@/data/workHours";
 
 // Same @id values as the about-us page, so search engines merge both into one entity.
 export function buildHomeJsonLd() {
@@ -46,6 +47,7 @@ export function buildHomeJsonLd() {
           addressRegion: siteConfig.city,
           addressCountry: "SA",
         },
+        openingHoursSpecification: OPENING_HOURS_JSON_LD,
         areaServed: [
           { "@type": "City", name: "الرياض" },
           { "@type": "City", name: "جازان" },
