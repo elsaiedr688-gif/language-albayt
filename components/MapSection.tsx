@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { WORK_HOURS } from "@/data/workHours";
 import {
   ArrowSquareOut,
   Clock,
@@ -17,7 +18,6 @@ const EMBED_SRC =
 const DIRECTIONS_LINK =
   "https://www.google.com/maps/dir/?api=1&destination=24.650707,46.703417";
 const ADDRESS = "شارع الوشم، الرياض، المملكة العربية السعودية";
-const WORK_HOURS = "من الساعة 8 ص إلى 6 م";
 
 const WHATSAPP_ACCOUNTS = [
   {
