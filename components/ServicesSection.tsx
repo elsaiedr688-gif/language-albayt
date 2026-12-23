@@ -26,7 +26,7 @@ const REVERSE = false; // true = move the other way
 const IMG_BASE = ""; // images are in /public  -> "/central gas extension.webp". If you move them to /public/services use "/services"
 
 const services = [
-  { t: "كشف تسريب المسابح", d: "أجهزة إلكترونية وبدون تكسير", img: "swimming pool leak revealed.webp", slug: "كشف-تسريب-المسابح" },
+  { t: "كشف تسربات المسابح", d: "أجهزة إلكترونية وبدون تكسير", img: "swimming pool leak revealed.webp", slug: "كشف-تسريب-المسابح" },
   { t: "كشف تسربات المياه", d: "إصلاح فوري مع الضمان", img: "water leak detection.webp", slug: "كشف-تسربات-المياه" },
   { t: "كشف خطوط الحريق", d: "فحص كامل للتمديدات", img: "detect fire lines.webp", slug: "كشف-خطوط-الحريق" },
   { t: "تمديد غاز مركزي", d: "أسعار مميزة وتنفيذ متقن", img: "central gas extension.webp", slug: "شركه-تمديد-غاز-مركزي" },

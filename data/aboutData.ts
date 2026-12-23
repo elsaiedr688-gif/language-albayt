@@ -207,7 +207,7 @@ export const SERVICE_CATEGORIES: { id: ServiceCategoryId; label: string }[] = [
 export const ABOUT_SERVICES: AboutServiceItem[] = [
   {
     id: "pool-leaks",
-    title: "كشف تسريب المسابح",
+    title: "كشف تسربات المسابح",
     shortDesc: "كشف دقيق بدون تكسير لجسم وتمديدات المسبح",
     fullDesc:
       "فحص شامل لهيكل المسبح وخطوط الدفع والسكيمر والفلتر باستخدام أحدث الأجهزة الإلكترونية دون تكسير البلاط أو إتلاف التشطيبات.",
