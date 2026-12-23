@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { MERGED_POSTS } from "./data/blogOverrides";
+import { LEGACY_REDIRECTS } from "./data/legacyRedirects";
 
 const STATIC_REDIRECTS: Record<string, string> = {
   "/من-نحن": "/about-us",
@@ -6,6 +8,14 @@ const STATIC_REDIRECTS: Record<string, string> = {
   "/اتصل-بنا": "/contact-us",
   "/فروعنا": "/branches",
   "/المقالات": "/blog",
+  ...LEGACY_REDIRECTS,
+  // Both the old and the current URL of a merged post go straight to its new page.
+  ...Object.fromEntries(
+    Object.entries(MERGED_POSTS).flatMap(([slug, target]) => [
+      [`/blog/${slug}`, target],
+      [`/المقالات/${slug}`, target],
+    ])
+  ),
 };
 
 export function proxy(request: NextRequest) {

@@ -12,6 +12,7 @@ import {
   WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
 import { client, urlFor } from "@/sanity/lib/client";
+import { POST_SERVICE_LINKS } from "@/data/blogOverrides";
 import {
   SERVICE_PHONE_DISPLAY,
   SERVICE_PHONE_E164,
@@ -58,12 +59,13 @@ async function getPostBySlug(rawSlug: string): Promise<PostItem | null> {
   const withPrefix = `المقالات/${clean}`;
   const withLeadingSlash = `/المقالات/${clean}`;
 
-  const query = `*[_type == "post" && (
-    slug.current == $clean ||
-    slug.current == $withPrefix ||
-    slug.current == $withLeadingSlash ||
-    slug.current == $rawSlug
-  )][0]{
+  // Slugs typed by hand in Sanity sometimes carry a stray space at either end;
+  // links and the sitemap use the trimmed form, so match those documents too.
+  const candidates = [clean, withPrefix, withLeadingSlash, rawSlug].flatMap(
+    (value) => [value, `${value} `, ` ${value}`, ` ${value} `]
+  );
+
+  const query = `*[_type == "post" && slug.current in $candidates][0]{
     _id,
     title,
     "slug": slug.current,
@@ -77,7 +79,7 @@ async function getPostBySlug(rawSlug: string): Promise<PostItem | null> {
     mainImage
   }`;
 
-  return client.fetch(query, { clean, withPrefix, withLeadingSlash, rawSlug });
+  return client.fetch(query, { candidates });
 }
 
 async function getLatestFivePosts(excludeId?: string): Promise<PostItem[]> {
@@ -313,6 +315,7 @@ async function BlogPostContent({ params }: PageProps) {
     : "";
 
   const cleanSlug = normalizeSlug(post.slug);
+  const serviceLink = POST_SERVICE_LINKS[cleanSlug];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -411,6 +414,18 @@ async function BlogPostContent({ params }: PageProps) {
                 />
               ) : null}
             </div>
+
+            {serviceLink && (
+              <p className="text-[#e6f4ff] leading-9 text-base sm:text-lg">
+                تفاصيل الخدمة وخطوات الفحص:{" "}
+                <Link
+                  href={serviceLink.href}
+                  className="text-[#38c6ff] underline hover:text-[#7fe0ff] font-bold"
+                >
+                  {serviceLink.label}
+                </Link>
+              </p>
+            )}
 
             {/* شريط التواصل داخل المقال */}
             <div className="mt-8 pt-6 border-t border-[#38c6ff]/25 flex flex-wrap gap-3">
