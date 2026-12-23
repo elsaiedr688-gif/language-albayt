@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { client } from "@/sanity/lib/client";
 import { SITE_URL } from "@/data/services";
 import { getAllTeamSlugs } from "@/data/team";
+import { MERGED_POSTS } from "@/data/blogOverrides";
 
 const SERVICE_SLUGS = [
   "كشف-تسريب-المسابح",
@@ -113,15 +114,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const posts = await getSanityBlogPosts();
-  const blogRoutes: MetadataRoute.Sitemap = posts.map((post) => {
-    const cleanSlug = normalizeSlug(post.slug);
-    return {
-      url: `${baseUrl}/blog/${encodeURI(cleanSlug)}`,
+  const blogRoutes: MetadataRoute.Sitemap = posts
+    .filter((post) => !(normalizeSlug(post.slug) in MERGED_POSTS))
+    .map((post) => ({
+      url: `${baseUrl}/blog/${encodeURI(normalizeSlug(post.slug))}`,
       lastModified: post.updatedAt ? new Date(post.updatedAt) : undefined,
       changeFrequency: "weekly",
       priority: 0.8,
-    };
-  });
+    }));
 
   return [
     ...staticRoutes,

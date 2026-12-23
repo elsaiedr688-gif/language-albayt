@@ -10,6 +10,7 @@ import {
   WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
 import { client, urlFor } from "@/sanity/lib/client";
+import { MERGED_POSTS } from "@/data/blogOverrides";
 import { OG_IMAGE } from "@/config/site";
 import {
   SERVICE_PHONE_DISPLAY,
@@ -72,7 +73,8 @@ async function getAllPosts(): Promise<BlogPostSummary[]> {
     mainImage
   }`;
 
-  return client.fetch(query);
+  const posts: BlogPostSummary[] = await client.fetch(query);
+  return posts.filter((post) => !(normalizeSlug(post.slug) in MERGED_POSTS));
 }
 
 async function BlogListContent() {
