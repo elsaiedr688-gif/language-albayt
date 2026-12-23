@@ -136,6 +136,14 @@ const HERO_STYLES = `
     0 14px 24px rgba(0, 0, 0, 0.55);
 }
 
+.albayt-hero-title-services {
+  display: block;
+  margin-top: 0.9rem;
+  font-size: clamp(1.35rem, 2.3vw, 2rem);
+  line-height: 1.4;
+  text-shadow: 0 3px 0 rgba(0, 29, 74, 0.8), 0 8px 16px rgba(0, 0, 0, 0.35);
+}
+
 .albayt-hero-lead {
   margin: 0 0 0.75rem;
   font-size: clamp(1.2rem, 2vw, 1.65rem);
@@ -688,7 +696,10 @@ export default function HeroSection() {
               </span>
 
               <h1 id="albayt-hero-title" className="albayt-hero-title">
-                لغة البيت
+                لغة البيت{" "}
+                <span className="albayt-hero-title-services">
+                  كشف تسربات المياه والعزل والصيانة المنزلية بالرياض
+                </span>
               </h1>
               <p className="albayt-hero-lead">كل ما يحتاجه بيتك في مكان واحد</p>
               <p className="albayt-hero-sub">

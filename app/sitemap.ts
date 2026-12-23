@@ -48,54 +48,47 @@ async function getSanityBlogPosts(): Promise<SanityPostItem[]> {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL.replace(/\/$/, "");
-  const now = new Date();
+  // No lastModified on static pages: their real edit date is unknown here, and Google
+  // ignores the field once it sees dates that change on every request.
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/`,
-      lastModified: now,
       changeFrequency: "daily",
       priority: 1.0,
     },
     {
       url: `${baseUrl}/our-services`,
-      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/team`,
-      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
       url: `${baseUrl}/branches`,
-      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
       url: `${baseUrl}/blog`,
-      lastModified: now,
       changeFrequency: "daily",
       priority: 0.85,
     },
     {
       url: `${baseUrl}/about-us`,
-      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${baseUrl}/contact-us`,
-      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/privacy-policy`,
-      lastModified: now,
       changeFrequency: "yearly",
       priority: 0.3,
     },
@@ -103,21 +96,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const serviceRoutes: MetadataRoute.Sitemap = SERVICE_SLUGS.map((slug) => ({
     url: `${baseUrl}/our-services/${encodeURI(slug)}`,
-    lastModified: now,
     changeFrequency: "weekly",
     priority: 0.9,
   }));
 
   const teamRoutes: MetadataRoute.Sitemap = getAllTeamSlugs().map((slug) => ({
     url: `${baseUrl}/team/${encodeURI(slug)}`,
-    lastModified: now,
     changeFrequency: "weekly",
     priority: 0.8,
   }));
 
   const branchRoutes: MetadataRoute.Sitemap = BRANCH_SLUGS.map((slug) => ({
     url: `${baseUrl}/branches/${encodeURI(slug)}`,
-    lastModified: now,
     changeFrequency: "weekly",
     priority: 0.8,
   }));
@@ -127,7 +117,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const cleanSlug = normalizeSlug(post.slug);
     return {
       url: `${baseUrl}/blog/${encodeURI(cleanSlug)}`,
-      lastModified: post.updatedAt ? new Date(post.updatedAt) : now,
+      lastModified: post.updatedAt ? new Date(post.updatedAt) : undefined,
       changeFrequency: "weekly",
       priority: 0.8,
     };

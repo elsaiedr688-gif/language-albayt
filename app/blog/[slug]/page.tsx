@@ -58,12 +58,13 @@ async function getPostBySlug(rawSlug: string): Promise<PostItem | null> {
   const withPrefix = `المقالات/${clean}`;
   const withLeadingSlash = `/المقالات/${clean}`;
 
-  const query = `*[_type == "post" && (
-    slug.current == $clean ||
-    slug.current == $withPrefix ||
-    slug.current == $withLeadingSlash ||
-    slug.current == $rawSlug
-  )][0]{
+  // Slugs typed by hand in Sanity sometimes carry a stray space at either end;
+  // links and the sitemap use the trimmed form, so match those documents too.
+  const candidates = [clean, withPrefix, withLeadingSlash, rawSlug].flatMap(
+    (value) => [value, `${value} `, ` ${value}`, ` ${value} `]
+  );
+
+  const query = `*[_type == "post" && slug.current in $candidates][0]{
     _id,
     title,
     "slug": slug.current,
@@ -77,7 +78,7 @@ async function getPostBySlug(rawSlug: string): Promise<PostItem | null> {
     mainImage
   }`;
 
-  return client.fetch(query, { clean, withPrefix, withLeadingSlash, rawSlug });
+  return client.fetch(query, { candidates });
 }
 
 async function getLatestFivePosts(excludeId?: string): Promise<PostItem[]> {

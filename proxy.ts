@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { LEGACY_REDIRECTS } from "./data/legacyRedirects";
 
 const STATIC_REDIRECTS: Record<string, string> = {
   "/من-نحن": "/about-us",
@@ -6,6 +7,7 @@ const STATIC_REDIRECTS: Record<string, string> = {
   "/اتصل-بنا": "/contact-us",
   "/فروعنا": "/branches",
   "/المقالات": "/blog",
+  ...LEGACY_REDIRECTS,
 };
 
 export function proxy(request: NextRequest) {
