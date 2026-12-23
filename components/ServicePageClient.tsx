@@ -1104,6 +1104,16 @@ export default function ServicePageClient({
                     ))}
                   </ul>
                 )}
+                {section.links?.map((link) => (
+                  <p key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="font-bold text-[#7fe0ff] underline"
+                    >
+                      {link.label}
+                    </Link>
+                  </p>
+                ))}
               </article>
             ))}
           </div>

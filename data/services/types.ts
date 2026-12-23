@@ -2,6 +2,7 @@ export type ServiceSectionBlock = {
   heading: string;
   paragraphs: string[];
   bullets?: string[];
+  links?: { href: string; label: string }[];
 };
 
 export type ServiceStep = {
