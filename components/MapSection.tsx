@@ -3,21 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { WORK_HOURS } from "@/data/workHours";
 import {
-  ArrowSquareOut,
   Clock,
   CursorClick,
   MapPin,
-  NavigationArrow,
   WhatsappLogo,
   X,
 } from "@phosphor-icons/react";
 
-const MAPS_LINK = "https://maps.app.goo.gl/D8K8MfLMwR2iphV98";
+// The team works at the customer's site and has no public office, so the map shows
+// the city instead of a pin or directions.
 const EMBED_SRC =
-  "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3626.215580930352!2d46.70341680000001!3d24.650706799999995!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e2f04f7a43a81e3%3A0x2afb4f01a263e1da!2z2LTYp9ix2Lkg2KfZhNmI2LTZhdiMINin2YTYsdmK2KfYtiDYp9mE2LPYudmI2K_Zitip!5e0!3m2!1sar!2seg!4v1796030814400!5m2!1sar!2seg";
-const DIRECTIONS_LINK =
-  "https://www.google.com/maps/dir/?api=1&destination=24.650707,46.703417";
-const ADDRESS = "شارع الوشم، الرياض، المملكة العربية السعودية";
+  "https://www.google.com/maps?q=%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6&z=10&hl=ar&output=embed";
 
 const WHATSAPP_ACCOUNTS = [
   {
@@ -210,10 +206,10 @@ export default function MapSection() {
 
       <section className="mp-section" aria-labelledby="mp-title">
         <header className="mp-head">
-          <h2 id="mp-title" className="mp-h2">موقعنا</h2>
+          <h2 id="mp-title" className="mp-h2">مناطق خدمتنا</h2>
           <div className="mp-bar" aria-hidden="true" />
           <p className="mp-sub">
-            تفضّل بزيارتنا في الرياض، أو اضغط على الاتجاهات ليوصلك الخرائط لأقرب طريق إلينا.
+            فريقنا يصل إليك في موقعك داخل جميع أحياء الرياض. أرسل لنا موقعك عبر واتساب لتحديد موعد المعاينة.
           </p>
         </header>
 
@@ -229,7 +225,7 @@ export default function MapSection() {
               {shouldLoadMap ? (
                 <iframe
                   src={EMBED_SRC}
-                  title="موقع لغة البيت على خريطة جوجل - شارع الوشم، الرياض"
+                  title="خريطة منطقة خدمة لغة البيت في الرياض"
                   loading="lazy"
                   allowFullScreen
                   referrerPolicy="strict-origin-when-cross-origin"
@@ -256,12 +252,12 @@ export default function MapSection() {
             </div>
           </div>
 
-          <aside className="mp-card" aria-label="بيانات الموقع">
+          <aside className="mp-card" aria-label="بيانات منطقة الخدمة">
             <span className="mp-pin" aria-hidden="true">
               <MapPin size={30} weight="fill" />
             </span>
             <h3>لغة البيت</h3>
-            <p>{ADDRESS}</p>
+            <p>نخدمك في موقعك بمدينة الرياض وما حولها</p>
 
             <ul className="mp-meta">
               <li>
@@ -271,27 +267,6 @@ export default function MapSection() {
             </ul>
 
             <div className="mp-actions">
-              <a
-                className="mp-btn"
-                href={MAPS_LINK}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="فتح موقع لغة البيت في تطبيق خرائط جوجل"
-              >
-                <ArrowSquareOut size={22} weight="bold" aria-hidden="true" />
-                افتح في خرائط جوجل
-              </a>
-              <a
-                className="mp-btn go"
-                href={DIRECTIONS_LINK}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="احصل على الاتجاهات إلى لغة البيت"
-              >
-                <NavigationArrow size={22} weight="fill" aria-hidden="true" />
-                احصل على الاتجاهات
-              </a>
-
               <div ref={waBoxRef} className="mp-wa-box">
                 <button
                   type="button"

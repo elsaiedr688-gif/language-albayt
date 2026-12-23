@@ -42,7 +42,7 @@ export function buildHomeJsonLd() {
         telephone: siteConfig.contact.phoneRaw,
         address: {
           "@type": "PostalAddress",
-          streetAddress: "شارع الوشم",
+          // No street address: the team works at the customer's site.
           addressLocality: siteConfig.city,
           addressRegion: siteConfig.city,
           addressCountry: "SA",
