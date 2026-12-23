@@ -29,7 +29,7 @@ const body = Tajawal({
 const WA_NUMBER = "966551184634";
 const PHONE_E164 = "+966551184634";
 const PHONE_LABEL = "055 118 4634";
-const ADDRESS = "شارع الوشم، الرياض، المملكة العربية السعودية";
+const SERVICE_AREA = "الرياض وما حولها، نصل إليك في موقعك";
 const EMAIL = ""; // e.g. "info@language-albayt.com" — leave empty to hide the email row
 
 const socials = [
@@ -288,16 +288,10 @@ export default function ContactSection() {
             <h3 className="ct-title">معلومات التواصل</h3>
             <ul className="ct-list">
               <li>
-                <a
-                  className="ct-item"
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="عرض عنوان لغة البيت على الخريطة"
-                >
+                <div className="ct-item">
                   <span className="ct-ico" aria-hidden="true"><MapPin size={26} weight="duotone" /></span>
-                  <span><small>العنوان</small><strong>{ADDRESS}</strong></span>
-                </a>
+                  <span><small>منطقة الخدمة</small><strong>{SERVICE_AREA}</strong></span>
+                </div>
               </li>
               <li>
                 <a className="ct-item" href={`tel:${PHONE_E164}`} title={`اتصال مباشر ${PHONE_LABEL}`}>
