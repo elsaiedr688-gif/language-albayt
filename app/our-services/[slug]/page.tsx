@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ServicePageClient from "@/components/ServicePageClient";
+import { getPostsForPage } from "@/data/posts";
 import {
   SERVICE_PHONE_E164,
   SITE_URL,
@@ -179,6 +180,7 @@ async function ServiceContent({ params }: PageProps) {
 
   const relatedServices = getRelatedServices(service);
   const jsonLd = buildServiceJsonLd(service);
+  const posts = await getPostsForPage(`/our-services/${service.slug}`);
 
   return (
     <>
@@ -186,7 +188,11 @@ async function ServiceContent({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ServicePageClient service={service} relatedServices={relatedServices} />
+      <ServicePageClient
+        service={service}
+        relatedServices={relatedServices}
+        posts={posts}
+      />
     </>
   );
 }

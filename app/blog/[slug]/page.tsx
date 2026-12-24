@@ -14,10 +14,12 @@ import {
 import { client, urlFor } from "@/sanity/lib/client";
 import {
   POST_OVERRIDES,
+  POST_SERVICES,
   applyPostOverrides,
   isMergedPost,
   normalizePostSlug,
 } from "@/data/blogOverrides";
+import { LIVE_POST, POST_UPDATED_AT, nowParam } from "@/data/posts";
 import { JAZAN_LINE, MAIN_LINE } from "@/data/contactLines";
 import {
   SITE_URL,
@@ -66,13 +68,13 @@ async function getPostBySlug(rawSlug: string): Promise<PostItem | null> {
     (value) => [value, `${value} `, ` ${value}`, ` ${value} `]
   );
 
-  const query = `*[_type == "post" && slug.current in $candidates][0]{
+  const query = `*[${LIVE_POST} && slug.current in $candidates][0]{
     _id,
     title,
     "slug": slug.current,
     excerpt,
     publishedAt,
-    "updatedAt": _updatedAt,
+    "updatedAt": ${POST_UPDATED_AT},
     contentMode,
     body,
     htmlContent,
@@ -81,7 +83,10 @@ async function getPostBySlug(rawSlug: string): Promise<PostItem | null> {
     mainImage
   }`;
 
-  const post: PostItem | null = await client.fetch(query, { candidates });
+  const post: PostItem | null = await client.fetch(query, {
+    candidates,
+    now: nowParam(),
+  });
   return post && applyPostOverrides(post);
 }
 
@@ -89,7 +94,7 @@ async function getLatestFivePosts(excludeId?: string): Promise<PostItem[]> {
   "use cache";
   cacheLife("hours");
 
-  const query = `*[_type == "post" && _id != $excludeId && defined(slug.current)] | order(publishedAt desc){
+  const query = `*[${LIVE_POST} && _id != $excludeId] | order(publishedAt desc){
     _id,
     title,
     "slug": slug.current,
@@ -97,7 +102,10 @@ async function getLatestFivePosts(excludeId?: string): Promise<PostItem[]> {
     publishedAt,
     mainImage
   }`;
-  const posts: PostItem[] = await client.fetch(query, { excludeId: excludeId || "" });
+  const posts: PostItem[] = await client.fetch(query, {
+    excludeId: excludeId || "",
+    now: nowParam(),
+  });
   return posts
     .filter((post) => !isMergedPost(post))
     .slice(0, 5)
@@ -111,7 +119,8 @@ export async function generateStaticParams() {
   cacheLife("hours");
 
   const slugs: string[] = await client.fetch(
-    `*[_type == "post" && defined(slug.current) && !(_id in path("drafts.**"))].slug.current`
+    `*[${LIVE_POST}].slug.current`,
+    { now: nowParam() }
   );
   const params = (slugs || [])
     .map((slug) => normalizePostSlug(slug))
@@ -324,7 +333,7 @@ async function BlogPostContent({ params }: PageProps) {
       })
     : "";
 
-  const serviceLink = POST_OVERRIDES[cleanSlug]?.service;
+  const serviceLink = POST_OVERRIDES[cleanSlug]?.service ?? POST_SERVICES[cleanSlug];
 
   const jsonLd = {
     "@context": "https://schema.org",

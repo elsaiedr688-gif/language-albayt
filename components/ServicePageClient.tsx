@@ -20,7 +20,6 @@ import {
 } from "@phosphor-icons/react";
 import type { ServiceData } from "@/data/services/types";
 import { JAZAN_LINE } from "@/data/contactLines";
-import { postsForService } from "@/data/blogOverrides";
 import {
   SERVICE_PHONE_DISPLAY,
   SERVICE_PHONE_E164,
@@ -898,9 +897,11 @@ const SERVICE_PAGE_CSS = `
 export default function ServicePageClient({
   service,
   relatedServices,
+  posts,
 }: {
   service: ServiceData;
   relatedServices: ServiceData[];
+  posts: { href: string; title: string }[];
 }) {
   const [openFaqIndex, setOpenFaqIndex] = useState<number>(0);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -908,7 +909,6 @@ export default function ServicePageClient({
   const rafRef = useRef(0);
 
   const whatsappUrl = buildServiceWhatsAppUrl(service.whatsappMessage);
-  const posts = postsForService(`/our-services/${service.slug}`);
   const areaLabel = service.cities?.join(" و") ?? "الرياض والمنطقة الشرقية";
   const jazanLink = service.cities?.includes(JAZAN_LINE.area) && (
     <a

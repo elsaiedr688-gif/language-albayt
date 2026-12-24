@@ -9,6 +9,8 @@ const FIRE = "/our-services/كشف-خطوط-الحريق";
 const POOL = "/our-services/كشف-تسريب-المسابح";
 const GAS = "/our-services/شركه-تمديد-غاز-مركزي";
 const ROOF = "/our-services/عزل-اسطح";
+const TANK_INSULATION = "/our-services/عزل-خزانات-المياه";
+const TANK_REPAIR = "/our-services/لحام-خزانات-فايبر-جلاس-وبلاستيك";
 
 // Posts merged into a service page. The Sanity document stays, but its URL redirects
 // (proxy.ts) and it is left out of the sitemap and every post list. Keys are clean slugs.
@@ -134,6 +136,38 @@ export const POST_OVERRIDES: Record<string, PostOverride> = {
     seoTitle: "كشف وتسليك المجاري بدون تكسير | لغة البيت",
     service: { href: DRAIN, label: "شركة تسليك مجاري بالرياض" },
   },
+};
+
+// Posts edited in Sanity (title included) that support a page. Listed on that page
+// only after their publish date; see getPostsForPage.
+const FIRE_LINK = { href: FIRE, label: "كشف تسربات خطوط الحريق" };
+export const POST_SERVICES: Record<string, PostOverride["service"]> = {
+  "عداد-المياه-يدور-والمحابس-مغلقة": WATER_LINK,
+  "الاعتراض-على-فاتورة-المياه-بسبب-تسرب": WATER_LINK,
+  "تسرب-الحمام-للدور-السفلي": WATER_LINK,
+  "تسريب-الخزان-الارضي": { href: TANK_INSULATION, label: "عزل خزانات المياه" },
+  "تسرب-المياه-من-السقف-بعد-المطر": ROOF_LINK,
+  "عزل-فوم-ام-رولات": ROOF_LINK,
+  "الفرق-بين-تسليك-المجاري-بالضغط-والسوستة": {
+    href: DRAIN,
+    label: "شركة تسليك مجاري بالرياض",
+  },
+  "عزل-الاسطح-في-جازان": {
+    href: "/branches/شركه-عوازل-بجازان",
+    label: "شركة عوازل مائية بجازان",
+  },
+  "كم-ينقص-ماء-المسبح-يوميا": POOL_LINK,
+  "اصلاح-شرخ-خزان-فايبر-جلاس": {
+    href: TANK_REPAIR,
+    label: "لحام خزانات الفايبر جلاس والبلاستيك",
+  },
+  "مضخة-الحريق-تشتغل-لوحدها": FIRE_LINK,
+  "كشف-تسربات-خطوط-الحريق-بالدمام": FIRE_LINK,
+  "فحص-خطوط-الحريق-في-المباني": FIRE_LINK,
+  "فحص-خطوط-الغاز-المركزي": GAS_LINK,
+  "انواع-مواسير-الغاز-المركزي": GAS_LINK,
+  "شروط-تمديد-الغاز-المركزي-للمنازل": GAS_LINK,
+  "اسعار-تمديد-الغاز-المركزي-بالرياض": GAS_LINK,
 };
 
 export function postsForService(serviceHref: string) {

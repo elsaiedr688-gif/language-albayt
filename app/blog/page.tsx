@@ -11,6 +11,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { client, urlFor } from "@/sanity/lib/client";
 import { applyPostOverrides, isMergedPost, normalizePostSlug } from "@/data/blogOverrides";
+import { LIVE_POST, nowParam } from "@/data/posts";
 import { OG_IMAGE } from "@/config/site";
 import {
   SERVICE_PHONE_DISPLAY,
@@ -60,7 +61,7 @@ async function getAllPosts(): Promise<BlogPostSummary[]> {
   "use cache";
   cacheLife("hours");
 
-  const query = `*[_type == "post" && defined(slug.current)] | order(publishedAt desc){
+  const query = `*[${LIVE_POST}] | order(publishedAt desc){
     _id,
     title,
     "slug": slug.current,
@@ -69,7 +70,7 @@ async function getAllPosts(): Promise<BlogPostSummary[]> {
     mainImage
   }`;
 
-  const posts: BlogPostSummary[] = await client.fetch(query);
+  const posts: BlogPostSummary[] = await client.fetch(query, { now: nowParam() });
   return posts.filter((post) => !isMergedPost(post)).map(applyPostOverrides);
 }
 

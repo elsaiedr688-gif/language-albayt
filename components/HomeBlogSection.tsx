@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import { client, urlFor } from "@/sanity/lib/client";
 import { applyPostOverrides, isMergedPost, normalizePostSlug } from "@/data/blogOverrides";
+import { LIVE_POST, nowParam } from "@/data/posts";
 import LatestPostsSlider, {
   type SliderPost,
 } from "@/components/LatestPostsSlider";
@@ -23,7 +24,7 @@ async function getLatestSevenPosts(): Promise<SliderPost[]> {
   // Cached so the home page is fully static (no per-request render). New posts show up within ~1h.
   cacheLife("hours");
 
-  const query = `*[_type == "post" && defined(slug.current)] | order(publishedAt desc){
+  const query = `*[${LIVE_POST}] | order(publishedAt desc){
     _id,
     title,
     "slug": slug.current,
@@ -32,7 +33,7 @@ async function getLatestSevenPosts(): Promise<SliderPost[]> {
     mainImage
   }`;
 
-  const all: SanityPostRow[] = await client.fetch(query);
+  const all: SanityPostRow[] = await client.fetch(query, { now: nowParam() });
   const rows = all
     .filter((row) => !isMergedPost(row))
     .slice(0, 7)

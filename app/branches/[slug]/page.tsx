@@ -15,6 +15,7 @@ import {
   buildServiceWhatsAppUrl,
 } from "@/data/services";
 import { lineForCity } from "@/data/contactLines";
+import { getPostsForPage } from "@/data/posts";
 import {
   getAllBranchSlugs,
   getBranchBySlug,
@@ -129,6 +130,7 @@ async function BranchContent({ params }: PageProps) {
     line.whatsapp
   );
   const jsonLd = buildBranchJsonLd(branch);
+  const posts = await getPostsForPage(`/branches/${branch.slug}`);
 
   return (
     <main
@@ -294,6 +296,24 @@ async function BranchContent({ params }: PageProps) {
             ))}
           </div>
         </section>
+
+        {posts.length > 0 && (
+          <section className="bg-[#001d4a]/75 border border-[#38c6ff]/25 rounded-3xl p-6 sm:p-8 space-y-4">
+            <h2 className="text-2xl font-extrabold text-[#7fe0ff]">
+              مقالات تفيدك قبل الحجز
+            </h2>
+            {posts.map((post) => (
+              <p key={post.href}>
+                <Link
+                  href={post.href}
+                  className="font-bold text-[#7fe0ff] underline"
+                >
+                  {post.title}
+                </Link>
+              </p>
+            ))}
+          </section>
+        )}
 
         {related.length > 0 && (
           <section className="space-y-4">

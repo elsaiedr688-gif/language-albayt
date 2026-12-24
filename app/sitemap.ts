@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
+import { cacheLife } from "next/cache";
 import { client } from "@/sanity/lib/client";
 import { SITE_URL, getAllServiceSlugs } from "@/data/services";
 import { getAllTeamSlugs } from "@/data/team";
 import { isMergedPost, normalizePostSlug } from "@/data/blogOverrides";
+import { LIVE_POST, POST_UPDATED_AT, nowParam } from "@/data/posts";
 
 const BRANCH_SLUGS = [
   "كشف-تسربات-بجازان",
@@ -16,13 +18,16 @@ type SanityPostItem = {
 };
 
 async function getSanityBlogPosts(): Promise<SanityPostItem[]> {
-  const query = `*[_type == "post" && defined(slug.current) && !(_id in path("drafts.**"))] | order(publishedAt desc){
+  "use cache";
+  cacheLife("hours");
+
+  const query = `*[${LIVE_POST}] | order(publishedAt desc){
     "slug": slug.current,
-    "updatedAt": coalesce(_updatedAt, publishedAt, _createdAt)
+    "updatedAt": ${POST_UPDATED_AT}
   }`;
 
   try {
-    const posts = await client.fetch<SanityPostItem[]>(query);
+    const posts = await client.fetch<SanityPostItem[]>(query, { now: nowParam() });
     return Array.isArray(posts) ? posts : [];
   } catch {
     return [];
