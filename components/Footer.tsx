@@ -45,6 +45,8 @@ const services = [
   { t: "كشف خطوط الحريق", d: "فحص كامل للتمديدات", Icon: Flame, slug: "كشف-خطوط-الحريق" },
   { t: "تمديد غاز مركزي", d: "أسعار مميزة", Icon: Wrench, slug: "شركه-تمديد-غاز-مركزي" },
   { t: "عوازل مائية", d: "ضد الرطوبة والأمطار", Icon: ShieldCheck, slug: "شركة-عوازل-مائيه" },
+  { t: "عزل أسطح", d: "مائي وحراري وفوم", Icon: House, slug: "عزل-اسطح" },
+  { t: "عزل خزانات", d: "أرضية وعلوية", Icon: Drop, slug: "عزل-خزانات-المياه" },
   { t: "مكافحة الحشرات", d: "مبيدات مصرح بها", Icon: Bug, slug: "شركه-مكافحه-الحشرات" },
   { t: "غسيل خزانات", d: "تنظيف وتعقيم", Icon: Sparkle, slug: "غسيل-خزانات-مع-التعقيم" },
   { t: "تسليك مجاري", d: "بالضغط مع التنظيف", Icon: Shower, slug: "شركه-تسليك-مجاري" },
@@ -431,7 +433,7 @@ export default function Footer({ pathname = "/" }: { pathname?: string }) {
               <h2>جاهز لحماية منزلك بأحدث الأجهزة بدون تكسير؟</h2>
               <p>
                 تواصل مع فريق لغة البيت الآن للحصول على فحص إلكتروني دقيق مع
-                ضمان معتمد على الإصلاح وأسعار تنافسية حسب الاتفاق.
+                ضمان على الإصلاح وأسعار تنافسية حسب الاتفاق.
               </p>
             </div>
 
@@ -528,15 +530,15 @@ export default function Footer({ pathname = "/" }: { pathname?: string }) {
               </Link>
 
               <p className="ft-brand-desc">
-                منظومة متكاملة تضم 14 خدمة منزلية وهندسية متخصصة في الرياض، تشمل
+                منظومة متكاملة تضم 16 خدمة منزلية وهندسية متخصصة في الرياض، تشمل
                 كشف تسربات المياه والمسابح وخطوط الحريق بأجهزة إلكترونية حديثة
-                بدون تكسير مع الضمان المعتمد.
+                بدون تكسير مع الضمان.
               </p>
 
               <div className="ft-badges">
                 <span className="ft-badge">
                   <ShieldCheck size={16} weight="duotone" aria-hidden="true" />
-                  <span>ضمان معتمد</span>
+                  <span>ضمان على الإصلاح</span>
                 </span>
                 <span className="ft-badge">
                   <Drop size={16} weight="duotone" aria-hidden="true" />
@@ -549,7 +551,7 @@ export default function Footer({ pathname = "/" }: { pathname?: string }) {
               </div>
             </div>
 
-            {/* العمود الثاني: جميع الخدمات الـ 14 بنفس روابط الهيدر */}
+            {/* العمود الثاني: جميع الخدمات الـ 16 بنفس روابط الهيدر */}
             <div>
               <h3 className="ft-col-title">خدمات لغة البيت</h3>
               <div className="ft-services-grid">

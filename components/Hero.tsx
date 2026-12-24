@@ -676,7 +676,7 @@ export default function HeroSection() {
           <div className="albayt-hero-copy-perspective">
             <div className="albayt-hero-copy">
               <span className="albayt-hero-tag">
-                <i aria-hidden="true" /> متاحون الآن في الرياض · خدمة فورية 24 ساعة
+                <i aria-hidden="true" /> الرياض وجازان والدمام · خدمة 24 ساعة
               </span>
 
               <h1 id="albayt-hero-title" className="albayt-hero-title">
@@ -689,7 +689,7 @@ export default function HeroSection() {
               <p className="albayt-hero-sub">
                 كشف تسربات المياه والمسابح بدون تكسير، عوازل مائية، تمديد غاز
                 مركزي، مكافحة حشرات، تسليك مجاري، نقل أثاث وتنسيق حدائق مع ضمان
-                معتمد على الإصلاح وأحدث الأجهزة الإلكترونية.
+                 على الإصلاح وأحدث الأجهزة الإلكترونية.
               </p>
 
               <div className="albayt-hero-actions">

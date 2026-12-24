@@ -13,6 +13,8 @@ import { centralGasService } from "./central-gas";
 import { tankRepairService } from "./tank-repair";
 import { ovenCleaningService } from "./oven-cleaning";
 import { pipeInsulationService } from "./pipe-insulation";
+import { roofInsulationService } from "./roof-insulation";
+import { tankInsulationService } from "./tank-insulation";
 
 export { SITE_URL } from "@/config/site";
 export const SERVICE_PHONE_DISPLAY = "055 118 4634";
@@ -34,6 +36,8 @@ export const SERVICES_LIST: ServiceData[] = [
   tankRepairService,
   ovenCleaningService,
   pipeInsulationService,
+  roofInsulationService,
+  tankInsulationService,
 ];
 
 export function buildServiceWhatsAppUrl(

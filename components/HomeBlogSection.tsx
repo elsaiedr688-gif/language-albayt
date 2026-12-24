@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import { client, urlFor } from "@/sanity/lib/client";
+import { applyPostOverrides, isMergedPost, normalizePostSlug } from "@/data/blogOverrides";
 import LatestPostsSlider, {
   type SliderPost,
 } from "@/components/LatestPostsSlider";
@@ -17,16 +18,12 @@ type SanityPostRow = {
   };
 };
 
-function normalizeSlug(slug: string) {
-  return decodeURIComponent(slug).replace(/^\/?المقالات\//, "").trim();
-}
-
 async function getLatestSevenPosts(): Promise<SliderPost[]> {
   "use cache";
   // Cached so the home page is fully static (no per-request render). New posts show up within ~1h.
   cacheLife("hours");
 
-  const query = `*[_type == "post" && defined(slug.current)] | order(publishedAt desc)[0...7]{
+  const query = `*[_type == "post" && defined(slug.current)] | order(publishedAt desc){
     _id,
     title,
     "slug": slug.current,
@@ -35,12 +32,16 @@ async function getLatestSevenPosts(): Promise<SliderPost[]> {
     mainImage
   }`;
 
-  const rows: SanityPostRow[] = await client.fetch(query);
+  const all: SanityPostRow[] = await client.fetch(query);
+  const rows = all
+    .filter((row) => !isMergedPost(row))
+    .slice(0, 7)
+    .map(applyPostOverrides);
 
   return rows.map((row) => ({
     _id: row._id,
     title: row.title,
-    slug: normalizeSlug(row.slug),
+    slug: normalizePostSlug(row.slug),
     excerpt: row.excerpt,
     publishedAt: row.publishedAt,
     imageUrl: row.mainImage?.asset

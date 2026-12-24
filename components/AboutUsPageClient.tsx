@@ -65,14 +65,14 @@ import {
 } from "@/data/aboutData";
 
 const display = Baloo_Bhaijaan_2({
-  subsets: ["arabic", "latin"],
+  subsets: ["arabic"],
   weight: ["600", "800"],
   variable: "--font-display",
   display: "swap",
 });
 
 const body = Tajawal({
-  subsets: ["arabic", "latin"],
+  subsets: ["arabic"],
   weight: ["500", "700"],
   variable: "--font-body",
   display: "swap",
@@ -1769,7 +1769,7 @@ export default function AboutUsPageClient() {
               <p className="abp-hero-sub">
                 نجمع بين أحدث أجهزة الكشف الإلكتروني بدون تكسير وطاقم فني متكامل
                 يضم مختصي كشف التسربات والسباكين والمبلطين وخبراء العوازل
-                والترميم لتقديم 14 خدمة منزلية وهندسية بسعر واضح
+                والترميم لتقديم 16 خدمة منزلية وهندسية بسعر واضح
                 بدون أي رسوم إضافية.
               </p>
 
@@ -1801,7 +1801,7 @@ export default function AboutUsPageClient() {
                 </li>
                 <li>
                   <ShieldCheck size={18} weight="duotone" aria-hidden="true" />
-                  <span>ضمان معتمد على الإصلاح الفوري</span>
+                  <span>ضمان على الإصلاح الفوري</span>
                 </li>
                 <li>
                   <SealCheck size={18} weight="duotone" aria-hidden="true" />
@@ -2075,7 +2075,7 @@ export default function AboutUsPageClient() {
               <span>دليل الخدمات الشامل</span>
             </span>
             <h2 id="about-services-h2" className="abp-h2">
-              14 خدمة متخصصة تحت مظلة لغة البيت
+              16 خدمة متخصصة تحت مظلة لغة البيت
             </h2>
             <div className="abp-bar" aria-hidden="true" />
             <p className="abp-lead">
@@ -2480,8 +2480,8 @@ export default function AboutUsPageClient() {
             </h2>
             <p>
               تواصل مباشرة مع فريق شركة لغة البيت في الرياض والدمام والمنطقة
-              الشرقية لحجز الفحص الفوري أو الاستفسار عن أي من خدماتنا الـ 14
-              بأفضل سعر وضمان معتمد.
+              الشرقية لحجز الفحص الفوري أو الاستفسار عن أي من خدماتنا الـ 16
+              بأفضل سعر وضمان.
             </p>
             <div className="abp-final-actions">
               <a

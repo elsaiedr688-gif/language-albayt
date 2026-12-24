@@ -1,25 +1,8 @@
 import type { MetadataRoute } from "next";
 import { client } from "@/sanity/lib/client";
-import { SITE_URL } from "@/data/services";
+import { SITE_URL, getAllServiceSlugs } from "@/data/services";
 import { getAllTeamSlugs } from "@/data/team";
-import { MERGED_POSTS } from "@/data/blogOverrides";
-
-const SERVICE_SLUGS = [
-  "كشف-تسريب-المسابح",
-  "كشف-تسربات-المياه",
-  "كشف-خطوط-الحريق",
-  "شركه-تمديد-غاز-مركزي",
-  "شركة-عوازل-مائيه",
-  "شركه-مكافحه-الحشرات",
-  "غسيل-خزانات-مع-التعقيم",
-  "شركه-تسليك-مجاري",
-  "نقل-اثاث-مع-التخزين",
-  "تنسيق-حدائق",
-  "تركيب-جبس",
-  "لحام-خزانات-فايبر-جلاس-وبلاستيك",
-  "تنظيف-افران-الغاز",
-  "عزل-مواسير-المياه-من-الشمس",
-];
+import { isMergedPost, normalizePostSlug } from "@/data/blogOverrides";
 
 const BRANCH_SLUGS = [
   "كشف-تسربات-بجازان",
@@ -31,10 +14,6 @@ type SanityPostItem = {
   slug: string;
   updatedAt?: string;
 };
-
-function normalizeSlug(slug: string) {
-  return decodeURIComponent(slug).replace(/^\/?المقالات\//, "").trim();
-}
 
 async function getSanityBlogPosts(): Promise<SanityPostItem[]> {
   const query = `*[_type == "post" && defined(slug.current) && !(_id in path("drafts.**"))] | order(publishedAt desc){
@@ -98,7 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const serviceRoutes: MetadataRoute.Sitemap = SERVICE_SLUGS.map((slug) => ({
+  const serviceRoutes: MetadataRoute.Sitemap = getAllServiceSlugs().map((slug) => ({
     url: `${baseUrl}/our-services/${encodeURI(slug)}`,
     changeFrequency: "weekly",
     priority: 0.9,
@@ -118,9 +97,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const posts = await getSanityBlogPosts();
   const blogRoutes: MetadataRoute.Sitemap = posts
-    .filter((post) => !(normalizeSlug(post.slug) in MERGED_POSTS))
+    .filter((post) => !isMergedPost(post))
     .map((post) => ({
-      url: `${baseUrl}/blog/${encodeURI(normalizeSlug(post.slug))}`,
+      url: `${baseUrl}/blog/${encodeURI(normalizePostSlug(post.slug))}`,
       lastModified: post.updatedAt ? new Date(post.updatedAt) : undefined,
       changeFrequency: "weekly",
       priority: 0.8,

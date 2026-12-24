@@ -20,6 +20,7 @@ import {
 } from "@phosphor-icons/react";
 import type { ServiceData } from "@/data/services/types";
 import { JAZAN_LINE } from "@/data/contactLines";
+import { postsForService } from "@/data/blogOverrides";
 import {
   SERVICE_PHONE_DISPLAY,
   SERVICE_PHONE_E164,
@@ -27,14 +28,14 @@ import {
 } from "@/data/services";
 
 const display = Baloo_Bhaijaan_2({
-  subsets: ["arabic", "latin"],
+  subsets: ["arabic"],
   weight: ["600", "800"],
   variable: "--font-display",
   display: "swap",
 });
 
 const body = Tajawal({
-  subsets: ["arabic", "latin"],
+  subsets: ["arabic"],
   weight: ["500", "700"],
   variable: "--font-body",
   display: "swap",
@@ -907,6 +908,7 @@ export default function ServicePageClient({
   const rafRef = useRef(0);
 
   const whatsappUrl = buildServiceWhatsAppUrl(service.whatsappMessage);
+  const posts = postsForService(`/our-services/${service.slug}`);
   const areaLabel = service.cities?.join(" و") ?? "الرياض والمنطقة الشرقية";
   const jazanLink = service.cities?.includes(JAZAN_LINE.area) && (
     <a
@@ -1071,7 +1073,7 @@ export default function ServicePageClient({
                     <strong>{service.shortTitle}</strong>
                     <span>
                       <ShieldCheck size={18} weight="duotone" aria-hidden="true" />
-                      {service.noWarranty ? "لغة البيت" : "ضمان معتمد · لغة البيت"}
+                      {service.noWarranty ? "لغة البيت" : "مع الضمان · لغة البيت"}
                     </span>
                   </div>
                 </div>
@@ -1174,6 +1176,21 @@ export default function ServicePageClient({
                 ))}
               </article>
             ))}
+            {posts.length > 0 && (
+              <article className="svp-article-card">
+                <h2>مقالات تفيدك قبل الحجز</h2>
+                {posts.map((post) => (
+                  <p key={post.href}>
+                    <Link
+                      href={post.href}
+                      className="font-bold text-[#7fe0ff] underline"
+                    >
+                      {post.title}
+                    </Link>
+                  </p>
+                ))}
+              </article>
+            )}
           </div>
         </div>
       </section>
@@ -1388,7 +1405,7 @@ export default function ServicePageClient({
             </span>
             <h2 id="service-cta-h2">
               احجز خدمة {service.shortTitle} الآن
-              {service.noWarranty ? "" : " بأفضل سعر وضمان معتمد"}
+              {service.noWarranty ? "" : " بأفضل سعر وضمان"}
             </h2>
             <p>
               تواصل مباشرة مع فريق شركة لغة البيت لحجز موعد فوري أو الحصول على

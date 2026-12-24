@@ -113,6 +113,7 @@ function buildServiceJsonLd(service: ServiceData) {
         },
         areaServed: service.cities?.map((name) => ({ "@type": "City", name })) ?? [
           { "@type": "City", name: "الرياض" },
+          { "@type": "City", name: "جازان" },
           { "@type": "City", name: "الدمام" },
           { "@type": "AdministrativeArea", name: "المنطقة الشرقية" },
         ],

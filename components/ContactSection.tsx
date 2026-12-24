@@ -14,16 +14,18 @@ import {
 } from "@phosphor-icons/react";
 
 const display = Baloo_Bhaijaan_2({
-  subsets: ["arabic", "latin"],
+  subsets: ["arabic"],
   weight: ["600", "800"],
   variable: "--font-display",
   display: "swap",
+  preload: false, // below the fold
 });
 const body = Tajawal({
-  subsets: ["arabic", "latin"],
+  subsets: ["arabic"],
   weight: ["500", "700"],
   variable: "--font-body",
   display: "swap",
+  preload: false, // below the fold
 });
 
 /* ---------- Edit these ---------- */

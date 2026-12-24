@@ -8,6 +8,7 @@ import {
   type PointerEvent,
   type ReactElement,
 } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { whatsappAccounts } from "@/data/contactLines";
 import { useInView } from "@/components/useInView";
@@ -43,7 +44,7 @@ const TEAM: Member[] = [
     area: "شرق الرياض",
     slug: "مندوب-شرق-الرياض",
     img: "/team/east.webp",
-    desc: "فني متخصص في الكشف عن تسرب المياه بأحدث الأجهزة وتقديم تقارير شركة المياه الوطنية",
+    desc: "فني متخصص في الكشف عن تسرب المياه بأحدث الأجهزة وتقديم تقارير فحص يمكن تقديمها لشركة المياه الوطنية",
   },
   {
     id: "north",
@@ -379,15 +380,14 @@ export default function Team() {
               <div className="tm-plate" aria-hidden="true" />
               <div className="tm-disc" aria-hidden="true" />
               <div className="tm-fig" key={m.id}>
-                <img
+                <Image
                   className="tm-img"
                   src={m.img}
                   alt={imgAlt(m)}
                   title={`${m.name} - ${m.role}`}
                   width={420}
                   height={500}
-                  loading="lazy"
-                  decoding="async"
+                  sizes="(max-width: 700px) 80vw, 420px"
                 />
               </div>
 
@@ -510,14 +510,13 @@ export default function Team() {
                 onClick={(e) => onRowClick(e, i)}
               >
                 <span className="tm-av">
-                  <img
+                  <Image
                     src={t.img}
                     alt={imgAlt(t)}
                     title={`${t.name} - ${t.role}`}
                     width={88}
                     height={88}
-                    loading="lazy"
-                    decoding="async"
+                    sizes="88px"
                   />
                 </span>
                 <span className="tm-txt">

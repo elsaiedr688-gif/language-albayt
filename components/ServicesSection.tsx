@@ -7,17 +7,19 @@ import Image from "next/image";
 import { CaretLeft } from "@phosphor-icons/react";
 
 const display = Baloo_Bhaijaan_2({
-  subsets: ["arabic", "latin"],
+  subsets: ["arabic"],
   weight: ["600", "800"],
   variable: "--font-display",
   display: "swap",
+  preload: false, // below the fold
 });
 
 const body = Tajawal({
-  subsets: ["arabic", "latin"],
+  subsets: ["arabic"],
   weight: ["500", "700"],
   variable: "--font-body",
   display: "swap",
+  preload: false, // below the fold
 });
 
 /* ---------- Edit these ---------- */
@@ -31,6 +33,8 @@ const services = [
   { t: "كشف خطوط الحريق", d: "فحص كامل للتمديدات", img: "detect fire lines.webp", slug: "كشف-خطوط-الحريق" },
   { t: "تمديد غاز مركزي", d: "أسعار مميزة وتنفيذ متقن", img: "central gas extension.webp", slug: "شركه-تمديد-غاز-مركزي" },
   { t: "عوازل مائية", d: "حماية كاملة من الرطوبة والأمطار", img: "water insulators.webp", slug: "شركة-عوازل-مائيه" },
+  { t: "عزل أسطح", d: "عزل مائي وحراري وفوم", img: "Insulators.webp", slug: "عزل-اسطح" },
+  { t: "عزل خزانات", d: "الخزانات الأرضية والعلوية", img: "works/water-tank-foil-insulation.webp", slug: "عزل-خزانات-المياه" },
   { t: "مكافحة الحشرات", d: "مبيدات مصرح بها مع الضمان", img: "Insect control.webp", slug: "شركه-مكافحه-الحشرات" },
   { t: "غسيل خزانات", d: "تنظيف وتعقيم كامل وآمن", img: "Tank washing.webp", slug: "غسيل-خزانات-مع-التعقيم" },
   { t: "تسليك مجاري", d: "بالضغط مع التنظيف الشامل", img: "drain cleaning.webp", slug: "شركه-تسليك-مجاري" },
@@ -199,7 +203,7 @@ export default function ServicesSection() {
         <div className="sv-floor" aria-hidden="true" />
 
         <div className="sv-header">
-          <span className="sv-badge">14 خدمة منزلية متخصصة بالرياض</span>
+          <span className="sv-badge">16 خدمة منزلية متخصصة بالرياض</span>
           <h2 id="services-3d-heading" className="sv-heading">خدمات لغة البيت</h2>
           <p className="sv-sub">
             تصفح جميع خدماتنا المنزلية والهندسية، واضغط على أي خدمة للانتقال إلى

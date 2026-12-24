@@ -12,10 +12,14 @@ import {
   WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
 import { client, urlFor } from "@/sanity/lib/client";
-import { POST_SERVICE_LINKS } from "@/data/blogOverrides";
 import {
-  SERVICE_PHONE_DISPLAY,
-  SERVICE_PHONE_E164,
+  POST_OVERRIDES,
+  applyPostOverrides,
+  isMergedPost,
+  normalizePostSlug,
+} from "@/data/blogOverrides";
+import { JAZAN_LINE, MAIN_LINE } from "@/data/contactLines";
+import {
   SITE_URL,
   buildServiceWhatsAppUrl,
 } from "@/data/services";
@@ -26,6 +30,7 @@ type PostItem = {
   slug: string;
   excerpt?: string;
   publishedAt?: string;
+  updatedAt?: string;
   contentMode?: "editor" | "html";
   body?: unknown[];
   htmlContent?: string;
@@ -47,15 +52,11 @@ function scaledHeight(ref: string | undefined, width: number) {
   return m ? Math.round((width * Number(m[2])) / Number(m[1])) : Math.round((width * 9) / 16);
 }
 
-function normalizeSlug(slug: string) {
-  return decodeURIComponent(slug).replace(/^\/?المقالات\//, "").trim();
-}
-
 async function getPostBySlug(rawSlug: string): Promise<PostItem | null> {
   "use cache";
   cacheLife("hours");
 
-  const clean = normalizeSlug(rawSlug);
+  const clean = normalizePostSlug(rawSlug);
   const withPrefix = `المقالات/${clean}`;
   const withLeadingSlash = `/المقالات/${clean}`;
 
@@ -71,6 +72,7 @@ async function getPostBySlug(rawSlug: string): Promise<PostItem | null> {
     "slug": slug.current,
     excerpt,
     publishedAt,
+    "updatedAt": _updatedAt,
     contentMode,
     body,
     htmlContent,
@@ -79,14 +81,15 @@ async function getPostBySlug(rawSlug: string): Promise<PostItem | null> {
     mainImage
   }`;
 
-  return client.fetch(query, { candidates });
+  const post: PostItem | null = await client.fetch(query, { candidates });
+  return post && applyPostOverrides(post);
 }
 
 async function getLatestFivePosts(excludeId?: string): Promise<PostItem[]> {
   "use cache";
   cacheLife("hours");
 
-  const query = `*[_type == "post" && _id != $excludeId] | order(publishedAt desc)[0...5]{
+  const query = `*[_type == "post" && _id != $excludeId && defined(slug.current)] | order(publishedAt desc){
     _id,
     title,
     "slug": slug.current,
@@ -94,7 +97,11 @@ async function getLatestFivePosts(excludeId?: string): Promise<PostItem[]> {
     publishedAt,
     mainImage
   }`;
-  return client.fetch(query, { excludeId: excludeId || "" });
+  const posts: PostItem[] = await client.fetch(query, { excludeId: excludeId || "" });
+  return posts
+    .filter((post) => !isMergedPost(post))
+    .slice(0, 5)
+    .map(applyPostOverrides);
 }
 
 // Prerender every published post at build time. Posts published later are
@@ -107,8 +114,8 @@ export async function generateStaticParams() {
     `*[_type == "post" && defined(slug.current) && !(_id in path("drafts.**"))].slug.current`
   );
   const params = (slugs || [])
-    .map((slug) => normalizeSlug(slug))
-    .filter(Boolean)
+    .map((slug) => normalizePostSlug(slug))
+    .filter((slug) => slug && !isMergedPost({ slug }))
     .map((slug) => ({ slug }));
   // Cache Components requires at least one param.
   return params.length > 0 ? params : [{ slug: "placeholder" }];
@@ -129,7 +136,7 @@ export async function generateMetadata({
 
   const title = post.seoTitle || `${post.title} | لغة البيت`;
   const description = post.seoDescription || post.excerpt || post.title;
-  const cleanSlug = normalizeSlug(post.slug);
+  const cleanSlug = normalizePostSlug(post.slug);
   const fullUrl = `${SITE_URL}/blog/${encodeURI(cleanSlug)}`;
   const ogImage = post.mainImage?.asset
     ? urlFor(post.mainImage).width(1200).height(630).url()
@@ -298,8 +305,11 @@ async function BlogPostContent({ params }: PageProps) {
   }
 
   const latestPosts = await getLatestFivePosts(post._id);
+  const cleanSlug = normalizePostSlug(post.slug);
+  const line = cleanSlug.includes("جازان") ? JAZAN_LINE : MAIN_LINE;
   const whatsappUrl = buildServiceWhatsAppUrl(
-    `السلام عليكم، قرأت مقال (${post.title}) وأرغب في الاستفسار عن خدمات شركة لغة البيت.`
+    `السلام عليكم، قرأت مقال (${post.title}) وأرغب في الاستفسار عن خدمات شركة لغة البيت.`,
+    line.whatsapp
   );
 
   const featuredUrl = post.mainImage?.asset
@@ -314,8 +324,7 @@ async function BlogPostContent({ params }: PageProps) {
       })
     : "";
 
-  const cleanSlug = normalizeSlug(post.slug);
-  const serviceLink = POST_SERVICE_LINKS[cleanSlug];
+  const serviceLink = POST_OVERRIDES[cleanSlug]?.service;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -324,6 +333,9 @@ async function BlogPostContent({ params }: PageProps) {
     description: post.seoDescription || post.excerpt || post.title,
     url: `${SITE_URL}/blog/${encodeURI(cleanSlug)}`,
     datePublished: post.publishedAt,
+    dateModified: post.updatedAt ?? post.publishedAt,
+    inLanguage: "ar-SA",
+    author: { "@type": "Organization", name: "لغة البيت", url: SITE_URL },
     ...(featuredUrl ? { image: featuredUrl } : {}),
     publisher: {
       "@type": "Organization",
@@ -417,7 +429,7 @@ async function BlogPostContent({ params }: PageProps) {
 
             {serviceLink && (
               <p className="text-[#e6f4ff] leading-9 text-base sm:text-lg">
-                تفاصيل الخدمة وخطوات الفحص:{" "}
+                تفاصيل الخدمة وخطوات العمل:{" "}
                 <Link
                   href={serviceLink.href}
                   className="text-[#38c6ff] underline hover:text-[#7fe0ff] font-bold"
@@ -439,11 +451,11 @@ async function BlogPostContent({ params }: PageProps) {
                 <span>استفسر عبر واتساب</span>
               </a>
               <a
-                href={`tel:${SERVICE_PHONE_E164}`}
+                href={`tel:${line.e164}`}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl font-extrabold text-white bg-[#0052b4] hover:brightness-110 transition"
               >
                 <PhoneCall size={19} weight="duotone" aria-hidden="true" />
-                <span dir="ltr">{SERVICE_PHONE_DISPLAY}</span>
+                <span dir="ltr">{line.display}</span>
               </a>
             </div>
           </article>
@@ -465,7 +477,7 @@ async function BlogPostContent({ params }: PageProps) {
                   return (
                     <Link
                       key={item._id}
-                      href={`/blog/${encodeURI(normalizeSlug(item.slug))}`}
+                      href={`/blog/${encodeURI(normalizePostSlug(item.slug))}`}
                       className="flex items-center gap-3 p-2.5 rounded-2xl bg-[#001233]/75 border border-[#38c6ff]/20 hover:border-[#38c6ff] transition group"
                     >
                       <img
@@ -504,7 +516,7 @@ async function BlogPostContent({ params }: PageProps) {
                 return (
                   <Link
                     key={item._id}
-                    href={`/blog/${encodeURI(normalizeSlug(item.slug))}`}
+                    href={`/blog/${encodeURI(normalizePostSlug(item.slug))}`}
                     className="bg-[#001d4a]/80 border border-[#38c6ff]/25 hover:border-[#38c6ff] rounded-2xl overflow-hidden flex flex-col justify-between transition group"
                   >
                     <div>

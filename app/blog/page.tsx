@@ -10,7 +10,7 @@ import {
   WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
 import { client, urlFor } from "@/sanity/lib/client";
-import { MERGED_POSTS } from "@/data/blogOverrides";
+import { applyPostOverrides, isMergedPost, normalizePostSlug } from "@/data/blogOverrides";
 import { OG_IMAGE } from "@/config/site";
 import {
   SERVICE_PHONE_DISPLAY,
@@ -56,10 +56,6 @@ export const metadata: Metadata = {
   },
 };
 
-function normalizeSlug(slug: string) {
-  return decodeURIComponent(slug).replace(/^\/?المقالات\//, "").trim();
-}
-
 async function getAllPosts(): Promise<BlogPostSummary[]> {
   "use cache";
   cacheLife("hours");
@@ -74,7 +70,7 @@ async function getAllPosts(): Promise<BlogPostSummary[]> {
   }`;
 
   const posts: BlogPostSummary[] = await client.fetch(query);
-  return posts.filter((post) => !(normalizeSlug(post.slug) in MERGED_POSTS));
+  return posts.filter((post) => !isMergedPost(post)).map(applyPostOverrides);
 }
 
 async function BlogListContent() {
@@ -156,7 +152,7 @@ async function BlogListContent() {
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
           >
             {posts.map((post) => {
-              const cleanSlug = normalizeSlug(post.slug);
+              const cleanSlug = normalizePostSlug(post.slug);
               const imageUrl = post.mainImage?.asset
                 ? urlFor(post.mainImage).width(720).height(450).url()
                 : "/Logo.webp";

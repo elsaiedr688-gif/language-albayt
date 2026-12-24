@@ -53,7 +53,7 @@ export type ServiceData = {
   relatedSlugs: string[];
   // Set when the service is sold without a warranty: hides the generic warranty claims.
   noWarranty?: boolean;
-  // Cities served, when they differ from the default (Riyadh and the Eastern Province).
+  // Cities served, when they differ from the default (Riyadh, Jazan, Dammam and the Eastern Province).
   cities?: string[];
   gallery?: ServiceGalleryImage[];
 };

@@ -18,14 +18,14 @@ import {
 import { lineForCity } from "@/data/contactLines";
 
 const display = Baloo_Bhaijaan_2({
-  subsets: ["arabic", "latin"],
+  subsets: ["arabic"],
   weight: ["600", "800"],
   variable: "--font-display",
   display: "swap",
 });
 
 const body = Tajawal({
-  subsets: ["arabic", "latin"],
+  subsets: ["arabic"],
   weight: ["500", "700"],
   variable: "--font-body",
   display: "swap",

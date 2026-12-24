@@ -25,14 +25,14 @@ import {
 import { JAZAN_LINE } from "@/data/contactLines";
 
 const display = Baloo_Bhaijaan_2({
-  subsets: ["arabic", "latin"],
+  subsets: ["arabic"],
   weight: ["600", "800"],
   variable: "--font-display",
   display: "swap",
 });
 
 const body = Tajawal({
-  subsets: ["arabic", "latin"],
+  subsets: ["arabic"],
   weight: ["500", "700"],
   variable: "--font-body",
   display: "swap",
@@ -849,7 +849,7 @@ export default function ContactUsPage() {
                   <h2>المواعيد والالتزام</h2>
                   <p>
                     جدولة مرنة للمواعيد وتوضيح واضح للتفاصيل والتكلفة قبل البدء
-                    مع معايير جودة وضمان معتمد.
+                    مع معايير جودة وضمان.
                   </p>
                 </div>
               </div>
@@ -1039,7 +1039,7 @@ export default function ContactUsPage() {
           <div className="cup-cta-box">
             <span className="cup-pill">
               <Sparkle size={17} weight="duotone" aria-hidden="true" />
-              <span>14 خدمة منزلية متخصصة</span>
+              <span>16 خدمة منزلية متخصصة</span>
             </span>
             <h2>تصفح تفاصيل جميع خدمات شركة لغة البيت</h2>
             <p>
