@@ -9,24 +9,12 @@ import {
   type ReactElement,
 } from "react";
 import Link from "next/link";
+import { whatsappAccounts } from "@/data/contactLines";
 import { useInView } from "@/components/useInView";
 import { ArrowLeft, WhatsappLogo, X } from "@phosphor-icons/react";
 
 const TEAM_BASE = "/team";
-const WHATSAPP_LINES = [
-  {
-    id: "tm-wa-1",
-    title: "خدمة العملاء — الخط الأول",
-    subtitle: "رد فوري واستفسارات الحجز",
-    phone: "966504461815",
-  },
-  {
-    id: "tm-wa-2",
-    title: "خدمة العملاء — الخط الثاني",
-    subtitle: "الدعم الفني ومتابعة الطلبات",
-    phone: "966536764310",
-  },
-];
+const WHATSAPP_LINES = whatsappAccounts();
 
 const SOCIALS_URLS = {
   youtube: "",

@@ -22,6 +22,7 @@ import {
   SITE_URL,
   buildServiceWhatsAppUrl,
 } from "@/data/services";
+import { JAZAN_LINE } from "@/data/contactLines";
 
 const display = Baloo_Bhaijaan_2({
   subsets: ["arabic", "latin"],
@@ -49,6 +50,9 @@ const SERVICE_OPTIONS = [
   "شركة مكافحة الحشرات",
   "نقل أثاث مع التخزين",
   "تمديد غاز مركزي",
+  "لحام خزانات",
+  "تنظيف أفران الغاز",
+  "عزل مواسير حراري",
 ];
 
 const COVERAGE_AREAS = [
@@ -687,7 +691,7 @@ export default function ContactUsPage() {
         url: `${SITE_URL}/contact-us`,
         name: "اتصل بنا | شركة لغة البيت للخدمات المنزلية",
         description:
-          "تواصل مع شركة لغة البيت لحجز الخدمات المنزلية والفنية في الرياض والمنطقة الشرقية عبر الاتصال المباشر أو واتساب.",
+          "تواصل مع شركة لغة البيت لحجز الخدمات المنزلية والفنية في الرياض وجازان والدمام عبر الاتصال المباشر أو واتساب.",
         inLanguage: "ar-SA",
       },
       {
@@ -758,7 +762,7 @@ export default function ContactUsPage() {
 
           <p className="cup-hero-sub">
             يسعد فريق شركة لغة البيت باستقبال استفساراتك وطلبات المعاينة والحجز
-            لجميع الخدمات المنزلية والفنية في الرياض والمنطقة الشرقية عبر الاتصال
+            لجميع الخدمات المنزلية والفنية في الرياض وجازان والدمام عبر الاتصال
             المباشر أو واتساب.
           </p>
         </div>
@@ -781,6 +785,23 @@ export default function ContactUsPage() {
                   <p>
                     تواصل هاتفياً لتنسيق موعد المعاينة أو الاستفسار الفوري على
                     الرقم: <strong className="cup-num">{SERVICE_PHONE_DISPLAY}</strong>
+                  </p>
+                </div>
+              </a>
+
+              <a
+                href={`tel:${JAZAN_LINE.e164}`}
+                title={`اتصال مباشر بفرع جازان على ${JAZAN_LINE.display}`}
+                className="cup-channel-card"
+              >
+                <div className="cup-channel-icon" aria-hidden="true">
+                  <PhoneCall size={25} weight="duotone" />
+                </div>
+                <div className="cup-channel-body">
+                  <h2>رقم جازان</h2>
+                  <p>
+                    لعملاء جازان، اتصال أو واتساب على الرقم:{" "}
+                    <strong className="cup-num">{JAZAN_LINE.display}</strong>
                   </p>
                 </div>
               </a>
@@ -1018,7 +1039,7 @@ export default function ContactUsPage() {
           <div className="cup-cta-box">
             <span className="cup-pill">
               <Sparkle size={17} weight="duotone" aria-hidden="true" />
-              <span>11 خدمة منزلية متخصصة</span>
+              <span>14 خدمة منزلية متخصصة</span>
             </span>
             <h2>تصفح تفاصيل جميع خدمات شركة لغة البيت</h2>
             <p>

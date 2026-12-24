@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { WORK_HOURS } from "@/data/workHours";
+import { JAZAN_LINE } from "@/data/contactLines";
 import { Baloo_Bhaijaan_2, Tajawal } from "next/font/google";
 import {
   Clock,
@@ -296,7 +297,13 @@ export default function ContactSection() {
               <li>
                 <a className="ct-item" href={`tel:${PHONE_E164}`} title={`اتصال مباشر ${PHONE_LABEL}`}>
                   <span className="ct-ico" aria-hidden="true"><PhoneCall size={26} weight="duotone" /></span>
-                  <span><small>اتصال مباشر</small><strong className="ct-num">{PHONE_LABEL}</strong></span>
+                  <span><small>الرياض والدمام (اتصال مباشر)</small><strong className="ct-num">{PHONE_LABEL}</strong></span>
+                </a>
+              </li>
+              <li>
+                <a className="ct-item" href={`tel:${JAZAN_LINE.e164}`} title={`اتصال مباشر بفرع جازان ${JAZAN_LINE.display}`}>
+                  <span className="ct-ico" aria-hidden="true"><PhoneCall size={26} weight="duotone" /></span>
+                  <span><small>جازان (اتصال وواتساب)</small><strong className="ct-num">{JAZAN_LINE.display}</strong></span>
                 </a>
               </li>
               <li>

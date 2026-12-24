@@ -119,7 +119,7 @@ export function buildAboutWhatsAppUrl(message?: string): string {
 export const ABOUT_SEO = {
   title: "من نحن | لغة البيت للخدمات المنزلية بالرياض",
   description:
-    "تعرف على شركة لغة البيت بالرياض والمنطقة الشرقية: 11 خدمة منزلية تشمل كشف تسربات المياه والمسابح بدون تكسير مع ضمان معتمد.",
+    "تعرف على شركة لغة البيت بالرياض والمنطقة الشرقية: 14 خدمة منزلية تشمل كشف تسربات المياه والمسابح بدون تكسير مع ضمان معتمد.",
   keywords: [
     "شركة لغة البيت",
     "من نحن لغة البيت",
@@ -141,7 +141,7 @@ export const ABOUT_SEO = {
 export const ABOUT_JUMP_LINKS = [
   { id: "story", label: "قصتنا وهويتنا" },
   { id: "methodology", label: "منهجية الفحص" },
-  { id: "services-directory", label: "الخدمات الـ 11" },
+  { id: "services-directory", label: "الخدمات الـ 14" },
   { id: "technology", label: "التقنيات والأجهزة" },
   { id: "coverage", label: "التغطية والفريق" },
   { id: "gallery", label: "معرض الأعمال" },
@@ -151,7 +151,7 @@ export const ABOUT_JUMP_LINKS = [
 
 export const ABOUT_HERO_METRICS = [
   {
-    value: "11",
+    value: "14",
     label: "خدمة منزلية وهندسية",
     note: "من كشف التسربات حتى الجبس وتنسيق الحدائق",
   },
@@ -183,7 +183,7 @@ export const VISION_MISSION_VALUES = [
     id: "mission",
     badge: "الرسالة",
     title: "دقة عالية وتكلفة عادلة تحت مظلة واحدة",
-    text: "تقديم 11 خدمة منزلية وهندسية متكاملة يجمعها طاقم واحد من فنيي الكشف والسباكين والمبلطين وخبراء الترميم، بالتزام كامل بالسعر المتفق عليه دون أي رسوم إضافية.",
+    text: "تقديم 14 خدمة منزلية وهندسية متكاملة يجمعها طاقم واحد من فنيي الكشف والسباكين والمبلطين وخبراء الترميم، بالتزام كامل بالسعر المتفق عليه دون أي رسوم إضافية.",
   },
   {
     id: "values",
@@ -197,7 +197,7 @@ export const TAGLINE_REVEAL_TEXT =
   "نحمي جدران منزلك وأساساته بأحدث أجهزة الكشف الإلكتروني بدون تكسير وبضمان معتمد يجمع بين دقة المهندس وأمان الأسرة";
 
 export const SERVICE_CATEGORIES: { id: ServiceCategoryId; label: string }[] = [
-  { id: "all", label: "جميع الخدمات (11)" },
+  { id: "all", label: "جميع الخدمات (14)" },
   { id: "detection", label: "كشف التسربات والفحص" },
   { id: "insulation", label: "العزل وتمديدات الغاز" },
   { id: "maintenance", label: "النظافة والصيانة" },
@@ -325,6 +325,39 @@ export const ABOUT_SERVICES: AboutServiceItem[] = [
     category: "lifestyle",
     icon: "house",
     slug: "تركيب-جبس",
+  },
+  {
+    id: "tank-repair",
+    title: "لحام خزانات",
+    shortDesc: "خزانات الفايبر جلاس والبلاستيك",
+    fullDesc:
+      "لحام الشروخ والثقوب ومعالجة التسرب حول وصلات خزانات المياه الفايبر جلاس والبلاستيك في الرياض وجازان والدمام.",
+    highlight: "فايبر جلاس · بلاستيك",
+    category: "maintenance",
+    icon: "wrench",
+    slug: "لحام-خزانات-فايبر-جلاس-وبلاستيك",
+  },
+  {
+    id: "oven-cleaning",
+    title: "تنظيف أفران الغاز",
+    shortDesc: "أفران المنازل والمطاعم",
+    fullDesc:
+      "تنظيف أفران الغاز المنزلية وأفران المطاعم من الدهون المتراكمة على العيون والشبك والباب والأجزاء الداخلية.",
+    highlight: "منازل · مطاعم",
+    category: "maintenance",
+    icon: "flame",
+    slug: "تنظيف-افران-الغاز",
+  },
+  {
+    id: "pipe-insulation",
+    title: "عزل مواسير حراري",
+    shortDesc: "حماية مواسير المنازل من حرارة الشمس",
+    fullDesc:
+      "تغليف مواسير المياه المكشوفة على أسطح المنازل بعازل حراري لتخفيف وصول حرارة الشمس إلى الماء.",
+    highlight: "لمواسير المياه المكشوفة",
+    category: "insulation",
+    icon: "shield",
+    slug: "عزل-مواسير-المياه-من-الشمس",
   },
 ];
 

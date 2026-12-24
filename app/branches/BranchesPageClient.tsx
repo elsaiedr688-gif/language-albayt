@@ -12,11 +12,10 @@ import {
   WhatsappLogo,
 } from "@phosphor-icons/react";
 import {
-  SERVICE_PHONE_DISPLAY,
-  SERVICE_PHONE_E164,
   SITE_URL,
   buildServiceWhatsAppUrl,
 } from "@/data/services";
+import { lineForCity } from "@/data/contactLines";
 
 const display = Baloo_Bhaijaan_2({
   subsets: ["arabic", "latin"],
@@ -462,8 +461,10 @@ export default function BranchesPage() {
   }, []);
 
   const current = BRANCH_ITEMS[activeIndex] ?? BRANCH_ITEMS[0];
+  const line = lineForCity(current.region);
   const whatsappUrl = buildServiceWhatsAppUrl(
-    `السلام عليكم، أرغب في الاستفسار عن خدمة (${current.label}) مع شركة لغة البيت.`
+    `السلام عليكم، أرغب في الاستفسار عن خدمة (${current.label}) مع شركة لغة البيت.`,
+    line.whatsapp
   );
 
   const branchesJsonLd = {
@@ -633,12 +634,12 @@ export default function BranchesPage() {
                   </a>
 
                   <a
-                    href={`tel:${SERVICE_PHONE_E164}`}
-                    title={`اتصال مباشر على ${SERVICE_PHONE_DISPLAY}`}
+                    href={`tel:${line.e164}`}
+                    title={`اتصال مباشر على ${line.display}`}
                     className="brp-btn brp-btn-blue"
                   >
                     <PhoneCall size={19} weight="duotone" aria-hidden="true" />
-                    <span className="brp-num">{SERVICE_PHONE_DISPLAY}</span>
+                    <span className="brp-num">{line.display}</span>
                   </a>
                 </div>
               </div>

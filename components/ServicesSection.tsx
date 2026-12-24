@@ -37,6 +37,9 @@ const services = [
   { t: "نقل أثاث مع التخزين", d: "مستودعات مستقلة لكل عميل", img: "furniture moving with storage.webp", slug: "نقل-اثاث-مع-التخزين" },
   { t: "تنسيق حدائق", d: "جميع المساحات والصيانة", img: "landscaping.webp", slug: "تنسيق-حدائق" },
   { t: "تركيب جبس", d: "ديكورات جبس بورد حديثة", img: "gypsum installation.webp", slug: "تركيب-جبس" },
+  { t: "لحام خزانات", d: "فايبر جلاس وبلاستيك", img: "works/roof-tank-and-pipe-insulation.webp", slug: "لحام-خزانات-فايبر-جلاس-وبلاستيك" },
+  { t: "تنظيف أفران الغاز", d: "للمنازل والمطاعم", img: "works/home-gas-oven-cleaning.webp", slug: "تنظيف-افران-الغاز" },
+  { t: "عزل مواسير حراري", d: "حماية المواسير من حرارة الشمس", img: "works/rooftop-pipe-heat-insulation.webp", slug: "عزل-مواسير-المياه-من-الشمس" },
 ];
 
 const imgSrc = (file: string) => encodeURI(`${IMG_BASE}/${file}`);
@@ -196,7 +199,7 @@ export default function ServicesSection() {
         <div className="sv-floor" aria-hidden="true" />
 
         <div className="sv-header">
-          <span className="sv-badge">11 خدمة منزلية متخصصة بالرياض</span>
+          <span className="sv-badge">14 خدمة منزلية متخصصة بالرياض</span>
           <h2 id="services-3d-heading" className="sv-heading">خدمات لغة البيت</h2>
           <p className="sv-sub">
             تصفح جميع خدماتنا المنزلية والهندسية، واضغط على أي خدمة للانتقال إلى

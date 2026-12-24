@@ -1,26 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { whatsappAccounts } from "@/data/contactLines";
 import { ArrowDown, ArrowLeft, Play, WhatsappLogo, X } from "@phosphor-icons/react";
 
-const WHATSAPP_ACCOUNTS = [
-  {
-    id: "hero-wa-1",
-    title: "خدمة العملاء — الخط الأول",
-    subtitle: "رد فوري واستفسارات الحجز",
-    href:
-      "https://wa.me/966504461815?text=" +
-      encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت"),
-  },
-  {
-    id: "hero-wa-2",
-    title: "خدمة العملاء — الخط الثاني",
-    subtitle: "الدعم الفني ومتابعة الطلبات",
-    href:
-      "https://wa.me/966536764310?text=" +
-      encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت"),
-  },
-];
+const WHATSAPP_ACCOUNTS = whatsappAccounts();
 
 const HERO_STYLES = `
 .albayt-hero-wrap {

@@ -216,6 +216,22 @@ export const waterproofingService: ServiceData = {
         "يمكنك الضغط على زر الواتساب أو الاتصال مباشرة على الرقم 055 118 4634 للتواصل مع فريقنا فوراً.",
     },
   ],
+  gallery: [
+    {
+      src: "/works/bathroom-cement-waterproofing.webp",
+      alt: "أرضية حمام مغطاة بطبقة عزل أسمنتي مع رفع العزل على الجدران",
+      caption: "طبقة عزل أسمنتي لأرضية حمام",
+      width: 1200,
+      height: 1200,
+    },
+    {
+      src: "/works/bathroom-bitumen-waterproofing.webp",
+      alt: "أرضية حمام مغطاة بطبقة عزل سوداء مع رفع العزل على الجدران",
+      caption: "طبقة عزل سوداء لأرضية حمام قبل البلاط",
+      width: 1200,
+      height: 1200,
+    },
+  ],
   relatedSlugs: [
     "كشف-تسربات-المياه",
     "كشف-تسريب-المسابح",

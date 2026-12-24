@@ -22,6 +22,14 @@ export type ServiceFaq = {
   answer: string;
 };
 
+export type ServiceGalleryImage = {
+  src: string;
+  alt: string;
+  caption: string;
+  width: number;
+  height: number;
+};
+
 export type ServiceData = {
   slug: string;
   title: string;
@@ -43,4 +51,9 @@ export type ServiceData = {
   comparison: ServiceComparisonRow[];
   faqs: ServiceFaq[];
   relatedSlugs: string[];
+  // Set when the service is sold without a warranty: hides the generic warranty claims.
+  noWarranty?: boolean;
+  // Cities served, when they differ from the default (Riyadh and the Eastern Province).
+  cities?: string[];
+  gallery?: ServiceGalleryImage[];
 };

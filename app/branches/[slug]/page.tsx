@@ -11,11 +11,10 @@ import {
   WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
 import {
-  SERVICE_PHONE_DISPLAY,
-  SERVICE_PHONE_E164,
   SITE_URL,
   buildServiceWhatsAppUrl,
 } from "@/data/services";
+import { lineForCity } from "@/data/contactLines";
 import {
   getAllBranchSlugs,
   getBranchBySlug,
@@ -85,7 +84,7 @@ function buildBranchJsonLd(branch: BranchData) {
           "@type": "Organization",
           name: "لغة البيت",
           url: SITE_URL,
-          telephone: SERVICE_PHONE_E164,
+          telephone: lineForCity(branch.city).e164,
         },
       },
       {
@@ -124,7 +123,11 @@ async function BranchContent({ params }: PageProps) {
   }
 
   const related = getRelatedBranches(branch);
-  const whatsappUrl = buildServiceWhatsAppUrl(branch.whatsappMessage);
+  const line = lineForCity(branch.city);
+  const whatsappUrl = buildServiceWhatsAppUrl(
+    branch.whatsappMessage,
+    line.whatsapp
+  );
   const jsonLd = buildBranchJsonLd(branch);
 
   return (
@@ -199,11 +202,11 @@ async function BranchContent({ params }: PageProps) {
               </a>
 
               <a
-                href={`tel:${SERVICE_PHONE_E164}`}
+                href={`tel:${line.e164}`}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-extrabold text-white bg-[#0052b4] hover:brightness-110 transition"
               >
                 <PhoneCall size={20} weight="duotone" aria-hidden="true" />
-                <span dir="ltr">{SERVICE_PHONE_DISPLAY}</span>
+                <span dir="ltr">{line.display}</span>
               </a>
 
               <Link

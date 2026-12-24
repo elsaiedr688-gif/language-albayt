@@ -1,27 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { whatsappAccounts } from "@/data/contactLines";
 import Link from "next/link";
 import Image from "next/image";
 
-const WHATSAPP_ACCOUNTS = [
-  {
-    id: "nav-wa-1",
-    title: "خدمة العملاء — الخط الأول",
-    subtitle: "رد فوري واستفسارات الحجز",
-    href:
-      "https://wa.me/966504461815?text=" +
-      encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت"),
-  },
-  {
-    id: "nav-wa-2",
-    title: "خدمة العملاء — الخط الثاني",
-    subtitle: "الدعم الفني ومتابعة الطلبات",
-    href:
-      "https://wa.me/966536764310?text=" +
-      encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت"),
-  },
-];
+const WHATSAPP_ACCOUNTS = whatsappAccounts();
 
 const SERVICES_BASE = "/our-services";
 const PAGES = {
@@ -44,6 +28,9 @@ const services = [
   { t: "نقل أثاث مع التخزين", d: "مستودعات مستقلة", i: "🚚", slug: "نقل-اثاث-مع-التخزين" },
   { t: "تنسيق حدائق", d: "جميع المساحات", i: "🌿", slug: "تنسيق-حدائق" },
   { t: "تركيب جبس", d: "ديكورات جبس بورد", i: "🏠", slug: "تركيب-جبس" },
+  { t: "لحام خزانات", d: "فايبر جلاس وبلاستيك", i: "🛠️", slug: "لحام-خزانات-فايبر-جلاس-وبلاستيك" },
+  { t: "تنظيف أفران الغاز", d: "منازل ومطاعم", i: "🍳", slug: "تنظيف-افران-الغاز" },
+  { t: "عزل مواسير حراري", d: "حماية من حرارة الشمس", i: "☀️", slug: "عزل-مواسير-المياه-من-الشمس" },
 ];
 
 const serviceHref = (slug: string) => `${SERVICES_BASE}/${encodeURI(slug)}`;

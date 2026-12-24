@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { whatsappAccounts } from "@/data/contactLines";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -28,24 +29,7 @@ import {
   YoutubeLogo,
 } from "@phosphor-icons/react";
 
-const WHATSAPP_ACCOUNTS = [
-  {
-    id: "ft-wa-1",
-    title: "خدمة العملاء — الخط الأول",
-    subtitle: "رد فوري واستفسارات الحجز",
-    href:
-      "https://wa.me/966504461815?text=" +
-      encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت"),
-  },
-  {
-    id: "ft-wa-2",
-    title: "خدمة العملاء — الخط الثاني",
-    subtitle: "الدعم الفني ومتابعة الطلبات",
-    href:
-      "https://wa.me/966536764310?text=" +
-      encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت"),
-  },
-];
+const WHATSAPP_ACCOUNTS = whatsappAccounts();
 
 const SERVICES_BASE = "/our-services";
 const PAGES = {
@@ -67,6 +51,9 @@ const services = [
   { t: "نقل أثاث مع التخزين", d: "مستودعات مستقلة", Icon: Truck, slug: "نقل-اثاث-مع-التخزين" },
   { t: "تنسيق حدائق", d: "جميع المساحات", Icon: Tree, slug: "تنسيق-حدائق" },
   { t: "تركيب جبس", d: "ديكورات جبس بورد", Icon: House, slug: "تركيب-جبس" },
+  { t: "لحام خزانات", d: "فايبر جلاس وبلاستيك", Icon: Wrench, slug: "لحام-خزانات-فايبر-جلاس-وبلاستيك" },
+  { t: "تنظيف أفران الغاز", d: "منازل ومطاعم", Icon: Flame, slug: "تنظيف-افران-الغاز" },
+  { t: "عزل مواسير حراري", d: "من حرارة الشمس", Icon: ShieldCheck, slug: "عزل-مواسير-المياه-من-الشمس" },
 ];
 
 const quickLinks = [
@@ -541,7 +528,7 @@ export default function Footer({ pathname = "/" }: { pathname?: string }) {
               </Link>
 
               <p className="ft-brand-desc">
-                منظومة متكاملة تضم 11 خدمة منزلية وهندسية متخصصة في الرياض، تشمل
+                منظومة متكاملة تضم 14 خدمة منزلية وهندسية متخصصة في الرياض، تشمل
                 كشف تسربات المياه والمسابح وخطوط الحريق بأجهزة إلكترونية حديثة
                 بدون تكسير مع الضمان المعتمد.
               </p>
@@ -562,7 +549,7 @@ export default function Footer({ pathname = "/" }: { pathname?: string }) {
               </div>
             </div>
 
-            {/* العمود الثاني: جميع الخدمات الـ 11 بنفس روابط الهيدر */}
+            {/* العمود الثاني: جميع الخدمات الـ 14 بنفس روابط الهيدر */}
             <div>
               <h3 className="ft-col-title">خدمات لغة البيت</h3>
               <div className="ft-services-grid">

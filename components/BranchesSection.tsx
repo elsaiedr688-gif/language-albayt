@@ -11,10 +11,9 @@ import {
   WhatsappLogo,
 } from "@phosphor-icons/react";
 import {
-  SERVICE_PHONE_DISPLAY,
-  SERVICE_PHONE_E164,
   buildServiceWhatsAppUrl,
 } from "@/data/services";
+import { lineForCity } from "@/data/contactLines";
 
 type BranchTabItem = {
   id: string;
@@ -407,8 +406,10 @@ export default function BranchesSection() {
   }, [paused, visible]);
 
   const current = BRANCH_ITEMS[activeIndex] ?? BRANCH_ITEMS[0];
+  const line = lineForCity(current.region);
   const whatsappUrl = buildServiceWhatsAppUrl(
-    `السلام عليكم، أرغب في الاستفسار عن خدمة (${current.label}) مع شركة لغة البيت.`
+    `السلام عليكم، أرغب في الاستفسار عن خدمة (${current.label}) مع شركة لغة البيت.`,
+    line.whatsapp
   );
 
   return (
@@ -529,12 +530,12 @@ export default function BranchesSection() {
                 </a>
 
                 <a
-                  href={`tel:${SERVICE_PHONE_E164}`}
-                  title={`اتصال مباشر على ${SERVICE_PHONE_DISPLAY}`}
+                  href={`tel:${line.e164}`}
+                  title={`اتصال مباشر على ${line.display}`}
                   className="brs-btn brs-btn-blue"
                 >
                   <PhoneCall size={19} weight="duotone" aria-hidden="true" />
-                  <span className="brs-num">{SERVICE_PHONE_DISPLAY}</span>
+                  <span className="brs-num">{line.display}</span>
                 </a>
               </div>
             </div>

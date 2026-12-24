@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { whatsappAccounts } from "@/data/contactLines";
 import { WORK_HOURS } from "@/data/workHours";
 import {
   Clock,
@@ -15,24 +16,7 @@ import {
 const EMBED_SRC =
   "https://www.google.com/maps?q=%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9&z=5&hl=ar&output=embed";
 
-const WHATSAPP_ACCOUNTS = [
-  {
-    id: "mp-wa-1",
-    title: "خدمة العملاء — الخط الأول",
-    subtitle: "رد فوري واستفسارات الحجز",
-    href:
-      "https://wa.me/966504461815?text=" +
-      encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت"),
-  },
-  {
-    id: "mp-wa-2",
-    title: "خدمة العملاء — الخط الثاني",
-    subtitle: "الدعم الفني ومتابعة الطلبات",
-    href:
-      "https://wa.me/966536764310?text=" +
-      encodeURIComponent("السلام عليكم، أريد الاستفسار عن خدمات لغة البيت"),
-  },
-];
+const WHATSAPP_ACCOUNTS = whatsappAccounts();
 
 const css = `
 .mp{--ice:#bfe9ff;position:relative;direction:rtl;color:#fff;overflow-x:clip;font-family:var(--font-arabic),system-ui,sans-serif;background:#041a45}

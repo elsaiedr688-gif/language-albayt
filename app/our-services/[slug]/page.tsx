@@ -103,12 +103,15 @@ function buildServiceJsonLd(service: ServiceData) {
         "@id": `${pageUrl}#service`,
         name: service.title,
         description: service.seo.description,
-        image: imageUrl,
+        image: [
+          imageUrl,
+          ...(service.gallery ?? []).map((photo) => `${SITE_URL}${photo.src}`),
+        ],
         url: pageUrl,
         provider: {
           "@id": `${SITE_URL}/#organization`,
         },
-        areaServed: [
+        areaServed: service.cities?.map((name) => ({ "@type": "City", name })) ?? [
           { "@type": "City", name: "الرياض" },
           { "@type": "City", name: "الدمام" },
           { "@type": "AdministrativeArea", name: "المنطقة الشرقية" },

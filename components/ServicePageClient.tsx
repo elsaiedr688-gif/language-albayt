@@ -19,6 +19,7 @@ import {
   Wrench,
 } from "@phosphor-icons/react";
 import type { ServiceData } from "@/data/services/types";
+import { JAZAN_LINE } from "@/data/contactLines";
 import {
   SERVICE_PHONE_DISPLAY,
   SERVICE_PHONE_E164,
@@ -452,6 +453,48 @@ const SERVICE_PAGE_CSS = `
   border-color: rgba(127, 224, 255, 0.6);
 }
 
+.svp-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.svp-gallery-item {
+  margin: 0;
+  flex: 0 1 calc(33.333% - 0.7rem);
+  overflow: hidden;
+  border-radius: 22px;
+  background: #001d4a;
+  border: 1px solid rgba(127, 224, 255, 0.34);
+}
+
+.svp-gallery-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.svp-gallery-item figcaption {
+  padding: 0.8rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: #d6ecff;
+}
+
+@media (max-width: 640px) {
+  .svp-gallery {
+    gap: 0.7rem;
+  }
+
+  .svp-gallery-item {
+    flex-basis: calc(50% - 0.35rem);
+  }
+}
+
 .svp-article-grid {
   display: grid;
   gap: 1.5rem;
@@ -864,6 +907,18 @@ export default function ServicePageClient({
   const rafRef = useRef(0);
 
   const whatsappUrl = buildServiceWhatsAppUrl(service.whatsappMessage);
+  const areaLabel = service.cities?.join(" و") ?? "الرياض والمنطقة الشرقية";
+  const jazanLink = service.cities?.includes(JAZAN_LINE.area) && (
+    <a
+      href={`tel:${JAZAN_LINE.e164}`}
+      title={`اتصال مباشر بفرع جازان على ${JAZAN_LINE.display}`}
+      className="svp-btn svp-btn-blue"
+    >
+      <PhoneCall size={22} weight="duotone" aria-hidden="true" />
+      <span>جازان</span>
+      <span className="svp-num">{JAZAN_LINE.display}</span>
+    </a>
+  );
 
   useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
 
@@ -976,6 +1031,7 @@ export default function ServicePageClient({
                   <PhoneCall size={22} weight="duotone" aria-hidden="true" />
                   <span className="svp-num">{SERVICE_PHONE_DISPLAY}</span>
                 </a>
+                {jazanLink}
               </div>
             </div>
 
@@ -1015,7 +1071,7 @@ export default function ServicePageClient({
                     <strong>{service.shortTitle}</strong>
                     <span>
                       <ShieldCheck size={18} weight="duotone" aria-hidden="true" />
-                      ضمان معتمد · لغة البيت
+                      {service.noWarranty ? "لغة البيت" : "ضمان معتمد · لغة البيت"}
                     </span>
                   </div>
                 </div>
@@ -1043,6 +1099,7 @@ export default function ServicePageClient({
                   خطوات التنفيذ
                 </a>
               </li>
+              {service.comparison.length > 0 && (
               <li>
                 <a
                   href="#service-comparison"
@@ -1052,6 +1109,7 @@ export default function ServicePageClient({
                   المقارنة والجودة
                 </a>
               </li>
+              )}
               <li>
                 <a
                   href="#service-faq"
@@ -1120,6 +1178,33 @@ export default function ServicePageClient({
         </div>
       </section>
 
+      {service.gallery && service.gallery.length > 0 && (
+        <section className="svp-section" aria-labelledby="service-gallery-h2">
+          <div className="svp-container">
+            <header className="svp-section-head">
+              <h2 id="service-gallery-h2" className="svp-h2">
+                صور من أعمالنا
+              </h2>
+              <div className="svp-bar" aria-hidden="true" />
+            </header>
+            <div className="svp-gallery">
+              {service.gallery.map((photo) => (
+                <figure key={photo.src} className="svp-gallery-item">
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    width={photo.width}
+                    height={photo.height}
+                    sizes="(max-width: 640px) 50vw, 360px"
+                  />
+                  <figcaption>{photo.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section
         id="service-steps"
         className="svp-section"
@@ -1149,6 +1234,7 @@ export default function ServicePageClient({
         </div>
       </section>
 
+      {service.comparison.length > 0 && (
       <section
         id="service-comparison"
         className="svp-section"
@@ -1190,6 +1276,7 @@ export default function ServicePageClient({
           </div>
         </div>
       </section>
+      )}
 
       <section
         id="service-faq"
@@ -1297,10 +1384,11 @@ export default function ServicePageClient({
           <div className="svp-final-cta">
             <span className="svp-pill">
               <Sparkle size={17} weight="duotone" aria-hidden="true" />
-              <span>جاهزون لخدمتك في الرياض والمنطقة الشرقية</span>
+              <span>جاهزون لخدمتك في {areaLabel}</span>
             </span>
             <h2 id="service-cta-h2">
-              احجز خدمة {service.shortTitle} الآن بأفضل سعر وضمان معتمد
+              احجز خدمة {service.shortTitle} الآن
+              {service.noWarranty ? "" : " بأفضل سعر وضمان معتمد"}
             </h2>
             <p>
               تواصل مباشرة مع فريق شركة لغة البيت لحجز موعد فوري أو الحصول على
@@ -1325,6 +1413,7 @@ export default function ServicePageClient({
                 <PhoneCall size={22} weight="duotone" aria-hidden="true" />
                 <span className="svp-num">{SERVICE_PHONE_DISPLAY}</span>
               </a>
+              {jazanLink}
               <Link
                 href="/contact-us"
                 title="صفحة اتصل بنا - لغة البيت"

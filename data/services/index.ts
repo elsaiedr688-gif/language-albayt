@@ -10,6 +10,9 @@ import { fireLinesService } from "./fire-lines";
 import { pestControlService } from "./pest-control";
 import { furnitureMovingService } from "./furniture-moving";
 import { centralGasService } from "./central-gas";
+import { tankRepairService } from "./tank-repair";
+import { ovenCleaningService } from "./oven-cleaning";
+import { pipeInsulationService } from "./pipe-insulation";
 
 export { SITE_URL } from "@/config/site";
 export const SERVICE_PHONE_DISPLAY = "055 118 4634";
@@ -28,10 +31,16 @@ export const SERVICES_LIST: ServiceData[] = [
   pestControlService,
   furnitureMovingService,
   centralGasService,
+  tankRepairService,
+  ovenCleaningService,
+  pipeInsulationService,
 ];
 
-export function buildServiceWhatsAppUrl(message: string): string {
-  return `https://wa.me/${SERVICE_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+export function buildServiceWhatsAppUrl(
+  message: string,
+  number: string = SERVICE_WHATSAPP_NUMBER
+): string {
+  return `https://wa.me/${number}?text=${encodeURIComponent(
     message
   )}`;
 }
