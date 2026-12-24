@@ -18,13 +18,39 @@ const STATIC_REDIRECTS: Record<string, string> = {
   ),
 };
 
+// Archive pages of the old WordPress blog (tags, pagination, feeds, categories,
+// authors). The new blog has no such pages, so they all go to the blog index.
+const LEGACY_ARCHIVE = /^\/(?:(?:المقالات|blog)\/)?(?:tag|page|feed|category|author)(?:\/|$)/;
+
+// Decodes each segment on its own, so a malformed escape (e.g. a URL cut off in the
+// middle of a character) leaves only that segment encoded instead of crashing.
+function safeDecode(path: string) {
+  return path
+    .split("/")
+    .map((segment) => {
+      try {
+        return decodeURIComponent(segment);
+      } catch {
+        return segment;
+      }
+    })
+    .join("/");
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const decodedPath = decodeURIComponent(pathname).replace(/\/+$/, "") || "/";
+  const decodedPath = safeDecode(pathname).replace(/\/+$/, "") || "/";
 
   if (STATIC_REDIRECTS[decodedPath]) {
     const url = request.nextUrl.clone();
     url.pathname = STATIC_REDIRECTS[decodedPath];
+    return NextResponse.redirect(url, 301);
+  }
+
+  if (LEGACY_ARCHIVE.test(decodedPath)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/blog";
+    url.search = "";
     return NextResponse.redirect(url, 301);
   }
 
