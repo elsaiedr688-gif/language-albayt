@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
+import { connection } from "next/server";
 import { client } from "@/sanity/lib/client";
 import { SITE_URL, getAllServiceSlugs } from "@/data/services";
 import { getAllTeamSlugs } from "@/data/team";
@@ -35,6 +36,10 @@ async function getSanityBlogPosts(): Promise<SanityPostItem[]> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Render per request: the prerendered file was never refreshed in production, so
+  // scheduled posts stayed out of it. The Sanity query itself is still cached.
+  await connection();
+
   const baseUrl = SITE_URL.replace(/\/$/, "");
   // No lastModified on static pages: their real edit date is unknown here, and Google
   // ignores the field once it sees dates that change on every request.
