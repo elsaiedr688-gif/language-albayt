@@ -20,7 +20,7 @@ const STATIC_REDIRECTS: Record<string, string> = {
 
 // Archive pages of the old WordPress blog (tags, pagination, feeds, categories,
 // authors). The new blog has no such pages, so they all go to the blog index.
-const LEGACY_ARCHIVE = /^\/(?:(?:المقالات|blog)\/)?(?:tag|page|feed|category|author)(?:\/|$)/;
+const LEGACY_ARCHIVE = /^\/(?:(?:المقالات|blog)\/)?(?:tag|-?page|feed|category|author)(?:\/|$)/;
 
 // Decodes each segment on its own, so a malformed escape (e.g. a URL cut off in the
 // middle of a character) leaves only that segment encoded instead of crashing.
