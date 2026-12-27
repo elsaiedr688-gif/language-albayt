@@ -8,6 +8,7 @@ const WATERPROOFING = "/our-services/شركة-عوازل-مائيه";
 const FIRE = "/our-services/كشف-خطوط-الحريق";
 const POOL = "/our-services/كشف-تسريب-المسابح";
 const GAS = "/our-services/شركه-تمديد-غاز-مركزي";
+const GAS_LEAK = "/our-services/كشف-تسربات-الغاز";
 const ROOF = "/our-services/عزل-اسطح";
 const TANK_INSULATION = "/our-services/عزل-خزانات-المياه";
 const TANK_REPAIR = "/our-services/لحام-خزانات-فايبر-جلاس-وبلاستيك";
@@ -18,6 +19,8 @@ export const MERGED_POSTS: Record<string, string> = {
   "شركه-كشف-خطوط-الحريق": FIRE,
   "شركه-كشف-تسرب-المسابح": POOL,
   "شركة-تمديد-غاز-مركزي-بالرياض": GAS,
+  "شركة-كشف-تسربات-الغاز-بالرياض": GAS_LEAK,
+  "كشف-و-صيانة-تسربات-الغاز": GAS_LEAK,
 
   "شركه-كشف-تسربات-المياه": WATER,
   "كشف-تسربات-المياه": WATER,
@@ -60,16 +63,6 @@ export const POST_OVERRIDES: Record<string, PostOverride> = {
   "كشف-تسربات-خطوط-الحريق": {
     title: "شركة كشف تسربات خطوط الحريق بالرياض",
     service: { href: FIRE, label: "خدمة كشف تسربات خطوط الحريق والفاير بالرياض" },
-  },
-  "شركة-كشف-تسربات-الغاز-بالرياض": {
-    title: "شركة كشف تسربات الغاز بالرياض",
-    seoTitle: "كشف تسربات الغاز بالرياض بأجهزة حديثة | لغة البيت",
-    service: GAS_LINK,
-  },
-  "كشف-و-صيانة-تسربات-الغاز": {
-    title: "رائحة غاز خفيفة قرب الموقد: متى تتحرك فوراً؟",
-    seoTitle: "رائحة غاز في البيت: متى تتحرك فوراً؟ | لغة البيت",
-    service: GAS_LINK,
   },
   "شركه-تمديد-غاز-مركزي-للمطاعم": {
     title: "تمديد غاز مركزي للمطاعم",
@@ -164,7 +157,7 @@ export const POST_SERVICES: Record<string, PostOverride["service"]> = {
   "مضخة-الحريق-تشتغل-لوحدها": FIRE_LINK,
   "كشف-تسربات-خطوط-الحريق-بالدمام": FIRE_LINK,
   "فحص-خطوط-الحريق-في-المباني": FIRE_LINK,
-  "فحص-خطوط-الغاز-المركزي": GAS_LINK,
+  "فحص-خطوط-الغاز-المركزي": { href: GAS_LEAK, label: "شركة كشف تسربات الغاز بالرياض" },
   "انواع-مواسير-الغاز-المركزي": GAS_LINK,
   "شروط-تمديد-الغاز-المركزي-للمنازل": GAS_LINK,
   "اسعار-تمديد-الغاز-المركزي-بالرياض": GAS_LINK,

@@ -47,6 +47,7 @@ const SERVICE_OPTIONS = [
   "شركة تسليك مجاري",
   "تركيب جبس وديكورات",
   "كشف خطوط الحريق",
+  "كشف تسربات الغاز",
   "شركة مكافحة الحشرات",
   "نقل أثاث مع التخزين",
   "تمديد غاز مركزي",
@@ -1039,7 +1040,7 @@ export default function ContactUsPage() {
           <div className="cup-cta-box">
             <span className="cup-pill">
               <Sparkle size={17} weight="duotone" aria-hidden="true" />
-              <span>16 خدمة منزلية متخصصة</span>
+              <span>17 خدمة منزلية متخصصة</span>
             </span>
             <h2>تصفح تفاصيل جميع خدمات شركة لغة البيت</h2>
             <p>

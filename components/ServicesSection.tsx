@@ -32,6 +32,7 @@ const services = [
   { t: "كشف تسربات المياه", d: "إصلاح فوري مع الضمان", img: "water leak detection.webp", slug: "كشف-تسربات-المياه" },
   { t: "كشف خطوط الحريق", d: "فحص كامل للتمديدات", img: "detect fire lines.webp", slug: "كشف-خطوط-الحريق" },
   { t: "تمديد غاز مركزي", d: "أسعار مميزة وتنفيذ متقن", img: "central gas extension.webp", slug: "شركه-تمديد-غاز-مركزي" },
+  { t: "كشف تسربات الغاز", d: "اختبار ضغط وتحديد المكان", img: "gas-leak-detection.webp", slug: "كشف-تسربات-الغاز" },
   { t: "عوازل مائية", d: "حماية كاملة من الرطوبة والأمطار", img: "water insulators.webp", slug: "شركة-عوازل-مائيه" },
   { t: "عزل أسطح", d: "عزل مائي وحراري وفوم", img: "Insulators.webp", slug: "عزل-اسطح" },
   { t: "عزل خزانات", d: "الخزانات الأرضية والعلوية", img: "works/water-tank-foil-insulation.webp", slug: "عزل-خزانات-المياه" },
@@ -203,7 +204,7 @@ export default function ServicesSection() {
         <div className="sv-floor" aria-hidden="true" />
 
         <div className="sv-header">
-          <span className="sv-badge">16 خدمة منزلية متخصصة بالرياض</span>
+          <span className="sv-badge">17 خدمة منزلية متخصصة بالرياض</span>
           <h2 id="services-3d-heading" className="sv-heading">خدمات لغة البيت</h2>
           <p className="sv-sub">
             تصفح جميع خدماتنا المنزلية والهندسية، واضغط على أي خدمة للانتقال إلى

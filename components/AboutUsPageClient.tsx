@@ -1769,7 +1769,7 @@ export default function AboutUsPageClient() {
               <p className="abp-hero-sub">
                 نجمع بين أحدث أجهزة الكشف الإلكتروني بدون تكسير وطاقم فني متكامل
                 يضم مختصي كشف التسربات والسباكين والمبلطين وخبراء العوازل
-                والترميم لتقديم 16 خدمة منزلية وهندسية بسعر واضح
+                والترميم لتقديم 17 خدمة منزلية وهندسية بسعر واضح
                 بدون أي رسوم إضافية.
               </p>
 
@@ -2075,7 +2075,7 @@ export default function AboutUsPageClient() {
               <span>دليل الخدمات الشامل</span>
             </span>
             <h2 id="about-services-h2" className="abp-h2">
-              16 خدمة متخصصة تحت مظلة لغة البيت
+              17 خدمة متخصصة تحت مظلة لغة البيت
             </h2>
             <div className="abp-bar" aria-hidden="true" />
             <p className="abp-lead">
@@ -2480,7 +2480,7 @@ export default function AboutUsPageClient() {
             </h2>
             <p>
               تواصل مباشرة مع فريق شركة لغة البيت في الرياض والدمام والمنطقة
-              الشرقية لحجز الفحص الفوري أو الاستفسار عن أي من خدماتنا الـ 16
+              الشرقية لحجز الفحص الفوري أو الاستفسار عن أي من خدماتنا الـ 17
               بأفضل سعر وضمان.
             </p>
             <div className="abp-final-actions">

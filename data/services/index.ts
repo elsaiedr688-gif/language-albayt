@@ -10,6 +10,7 @@ import { fireLinesService } from "./fire-lines";
 import { pestControlService } from "./pest-control";
 import { furnitureMovingService } from "./furniture-moving";
 import { centralGasService } from "./central-gas";
+import { gasLeakService } from "./gas-leak";
 import { tankRepairService } from "./tank-repair";
 import { ovenCleaningService } from "./oven-cleaning";
 import { pipeInsulationService } from "./pipe-insulation";
@@ -33,6 +34,7 @@ export const SERVICES_LIST: ServiceData[] = [
   pestControlService,
   furnitureMovingService,
   centralGasService,
+  gasLeakService,
   tankRepairService,
   ovenCleaningService,
   pipeInsulationService,
